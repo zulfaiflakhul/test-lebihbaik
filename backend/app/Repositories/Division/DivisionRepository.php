@@ -57,6 +57,11 @@ class DivisionRepository
         $division->delete();
     }
 
+    public function find(string $id): ?Division
+    {
+        return Division::query()->find($id);
+    }
+
     public function lockForUpdate(string $id): Division
     {
         return Division::query()->whereKey($id)->lockForUpdate()->firstOrFail();

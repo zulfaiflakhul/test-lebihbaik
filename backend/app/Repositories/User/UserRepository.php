@@ -62,6 +62,11 @@ class UserRepository
         $user->delete();
     }
 
+    public function find(string $id): ?User
+    {
+        return User::query()->find($id);
+    }
+
     public function lockForUpdate(string $id): User
     {
         return User::query()->whereKey($id)->lockForUpdate()->firstOrFail();

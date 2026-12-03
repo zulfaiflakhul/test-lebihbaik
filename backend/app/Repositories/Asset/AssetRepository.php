@@ -63,6 +63,11 @@ class AssetRepository
         return Asset::query()->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
+    public function findForUpdate(string $id): ?Asset
+    {
+        return Asset::query()->whereKey($id)->lockForUpdate()->first();
+    }
+
     public function hasActiveLoan(Asset $asset): bool
     {
         return $asset->activeLoan()->exists();

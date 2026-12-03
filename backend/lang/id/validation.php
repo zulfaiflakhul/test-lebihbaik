@@ -48,6 +48,7 @@ return [
     ],
     'required_if' => ':Attribute wajib diisi jika :other bernilai :value.',
     'required_unless' => ':Attribute wajib diisi kecuali :other bernilai :values.',
+    'required_without' => ':Attribute wajib diisi jika :values tidak diisi.',
     'required_with' => ':Attribute wajib diisi jika :values diisi.',
     'same' => ':Attribute dan :other harus sama.',
     'size' => [
@@ -75,6 +76,7 @@ return [
         'status' => 'status',
         'location' => 'lokasi',
         'asset_id' => 'aset',
+        'borrower_id' => 'peminjam',
         'borrower_name' => 'nama peminjam',
         'loan_date' => 'tanggal pinjam',
         'due_date' => 'tanggal jatuh tempo',

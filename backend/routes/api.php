@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Division\DivisionController;
 use App\Http\Controllers\Division\DivisionUserController;
+use App\Http\Controllers\Loan\LoanController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,4 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('users', UserController::class);
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('assets', AssetController::class);
+
+    Route::apiResource('loans', LoanController::class)->only(['index', 'store', 'show']);
+    Route::post('loans/{loan}/return', [LoanController::class, 'return'])->name('loans.return');
 });
