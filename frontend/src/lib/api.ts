@@ -4,6 +4,7 @@ import type {
   ApiErrorResponse,
   ApiResponse,
   ApiValidationErrors,
+  Paginated,
 } from "@/types/api";
 
 /**
@@ -176,6 +177,40 @@ export async function apiFetch<T>(
     return { success: true, message: "", data: null as T };
   }
   return payload;
+}
+
+/**
+ * Bangun query string dari objek; nilai kosong (undefined, null, "") dibuang.
+ * buildQuery({ page: 2, search: "" }) → "?page=2"
+ */
+export function buildQuery(
+  params: Record<string, string | number | boolean | null | undefined>,
+): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === "") continue;
+    search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+/** GET endpoint index Laravel yang dipaginasi. */
+export async function getPaginated<T>(
+  path: string,
+  params: Record<string, string | number | boolean | null | undefined> = {},
+  options?: Omit<RequestOptions, "method" | "body">,
+): Promise<Paginated<T>> {
+  const res = await apiFetch<T[]>(`${path}${buildQuery(params)}`, options);
+  const pagination = res.meta?.pagination ?? {
+    current_page: 1,
+    per_page: res.data.length,
+    total: res.data.length,
+    last_page: 1,
+    from: res.data.length ? 1 : null,
+    to: res.data.length || null,
+  };
+  return { items: res.data, pagination };
 }
 
 export const api = {
