@@ -13,8 +13,21 @@ services:
       DB_HOST: ${DOCKER_DB_HOST:-host.docker.internal}
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    expose:
+      - "9000"
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx
+    image: asset-management-nginx
+    restart: unless-stopped
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "${BACKEND_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
   frontend:
     build:
@@ -22,14 +35,14 @@ services:
       dockerfile: Dockerfile
       target: frontend
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
     image: asset-management-frontend
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
-      API_INTERNAL_URL: http://backend:8000/api
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://nginx/api}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      backend:
+      nginx:
         condition: service_healthy

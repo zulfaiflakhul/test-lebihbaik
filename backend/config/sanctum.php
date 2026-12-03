@@ -18,12 +18,24 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    // Host[:port] dari FRONTEND_URL selalu ikut dianggap stateful, sehingga
+    // mengganti port (mis. WEB_PORT=8095) cukup dengan mengubah FRONTEND_URL.
+    'stateful' => array_values(array_unique(array_filter(array_map('trim', array_merge(
+        explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', sprintf(
+            '%s%s',
+            'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
+            Sanctum::currentApplicationUrlWithPort(),
+        ))),
+        array_map(
+            static function (string $url): string {
+                $parts = parse_url(trim($url));
+                $host = $parts['host'] ?? '';
+
+                return $host === '' ? '' : $host.(isset($parts['port']) ? ':'.$parts['port'] : '');
+            },
+            explode(',', (string) env('FRONTEND_URL', '')),
+        ),
+    ))))),
 
     /*
     |--------------------------------------------------------------------------

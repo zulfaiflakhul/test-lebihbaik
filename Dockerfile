@@ -2,19 +2,20 @@
 
 FROM composer:2 AS composer-bin
 
-FROM dunglas/frankenphp:1-php8.4-bookworm AS backend
+FROM php:8.4-fpm-alpine AS backend
 
-RUN install-php-extensions pdo_pgsql pgsql intl zip bcmath pcntl opcache
+COPY --from=ghcr.io/mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+RUN install-php-extensions pdo_pgsql intl zip bcmath pcntl opcache
 
 COPY --from=composer-bin /usr/bin/composer /usr/bin/composer
 
-ENV SERVER_NAME=:8000 \
-    APP_ENV=production \
+ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     COMPOSER_ALLOW_SUPERUSER=1
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf '[www]\nclear_env = no\ncatch_workers_output = yes\ndecorate_workers_output = no\n' > /usr/local/etc/php-fpm.d/zz-app.conf
 
 WORKDIR /app
 
@@ -26,17 +27,17 @@ COPY docker/backend/entrypoint.sh /usr/local/bin/app-entrypoint
 
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache /config/caddy /data/caddy
+    && chown -R www-data:www-data storage bootstrap/cache
 
 USER www-data
 
-EXPOSE 8000
+EXPOSE 9000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD curl -fsS http://127.0.0.1:8000/up || exit 1
+    CMD pidof php-fpm >/dev/null || exit 1
 
 ENTRYPOINT ["app-entrypoint"]
-CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
+CMD ["php-fpm"]
 
 FROM node:22-alpine AS frontend-deps
 WORKDIR /app
@@ -71,3 +72,12 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
 
 CMD ["node", "server.js"]
+
+FROM nginx:stable-alpine AS nginx
+
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -qO- http://127.0.0.1/up >/dev/null || exit 1
