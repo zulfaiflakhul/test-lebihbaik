@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    public function canManageAssets(): bool
+    {
+        return in_array($this->role, [UserRole::Admin, UserRole::AssetManager], true);
+    }
+
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);

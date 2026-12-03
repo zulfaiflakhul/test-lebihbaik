@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Asset\AssetController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Division\DivisionController;
 use App\Http\Controllers\Division\DivisionUserController;
 use App\Http\Controllers\User\UserController;
@@ -23,4 +25,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->name('divisions.users.index');
 
     Route::apiResource('users', UserController::class);
+    Route::apiResource('categories', CategoryController::class);
+    Route::apiResource('assets', AssetController::class);
 });
