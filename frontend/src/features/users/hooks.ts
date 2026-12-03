@@ -7,6 +7,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { divisionKeys } from "@/features/divisions/hooks";
+import { borrowerKeys } from "@/features/loans/keys";
 import { userApi, type UserListQuery } from "./api";
 import { userKeys } from "./keys";
 import type { UserPayload } from "./types";
@@ -27,6 +28,7 @@ function useInvalidateUsers() {
       queryClient.invalidateQueries({ queryKey: userKeys.all }),
       // users_count di daftar divisi ikut berubah.
       queryClient.invalidateQueries({ queryKey: divisionKeys.all }),
+      queryClient.invalidateQueries({ queryKey: borrowerKeys.all }),
     ]);
 }
 

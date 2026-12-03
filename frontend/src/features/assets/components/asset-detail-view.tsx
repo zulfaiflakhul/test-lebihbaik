@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { HandshakeIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
 import { DetailItem, DetailList } from "@/components/common/detail-list";
@@ -11,8 +11,16 @@ import { DetailPageSkeleton } from "@/components/common/page-skeleton";
 import { ErrorState } from "@/components/common/states";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { LoanFormDialog } from "@/features/loans/components/loan-form-dialog";
+import { LoansTable } from "@/features/loans/components/loans-table";
 import { formatDateTime } from "@/lib/format";
 import { useAsset } from "../hooks";
 import { AssetFormDialog } from "./asset-form-dialog";
@@ -27,6 +35,7 @@ export function AssetDetailView({ id }: { id: string }) {
   const { data: asset, isLoading, isError, error, refetch } = useAsset(id);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [loanOpen, setLoanOpen] = useState(false);
 
   if (isLoading) return <DetailPageSkeleton />;
 
@@ -47,6 +56,12 @@ export function AssetDetailView({ id }: { id: string }) {
         actions={
           canManageAssets && (
             <>
+              {asset.status.value === "available" && (
+                <Button onClick={() => setLoanOpen(true)}>
+                  <HandshakeIcon data-icon="inline-start" />
+                  Pinjamkan
+                </Button>
+              )}
               <Button variant="outline" onClick={() => setEditOpen(true)}>
                 <PencilIcon data-icon="inline-start" />
                 Ubah
@@ -102,8 +117,19 @@ export function AssetDetailView({ id }: { id: string }) {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>Riwayat peminjaman</CardTitle>
+          <CardDescription>Seluruh peminjaman aset ini.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LoansTable assetId={asset.id} />
+        </CardContent>
+      </Card>
+
       {canManageAssets && (
         <>
+          <LoanFormDialog open={loanOpen} onOpenChange={setLoanOpen} defaultAssetId={asset.id} />
           <AssetFormDialog open={editOpen} onOpenChange={setEditOpen} asset={asset} />
           <DeleteAssetDialog
             asset={deleteOpen ? asset : null}

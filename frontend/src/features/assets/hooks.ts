@@ -7,6 +7,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { categoryKeys } from "@/features/categories/keys";
+import { loanKeys } from "@/features/loans/keys";
+import type { Option } from "@/types/api";
 import { assetApi, type AssetListQuery } from "./api";
 import { assetKeys } from "./keys";
 import type { AssetPayload } from "./types";
@@ -24,6 +26,20 @@ export function useAssets(query: AssetListQuery, categoryId?: string) {
   });
 }
 
+export function useAvailableAssetOptions(enabled = true) {
+  return useQuery({
+    queryKey: assetKeys.availableOptions(),
+    queryFn: () =>
+      assetApi.list({ status: "available", per_page: 100, sort: "name", direction: "asc" }),
+    select: (result): Option[] =>
+      result.items.map((asset) => ({
+        value: asset.id,
+        label: `${asset.code} — ${asset.name}`,
+      })),
+    enabled,
+  });
+}
+
 export function useAsset(id: string) {
   return useQuery({
     queryKey: assetKeys.detail(id),
@@ -38,6 +54,7 @@ function useInvalidateAssets() {
       queryClient.invalidateQueries({ queryKey: assetKeys.all }),
       // assets_count di daftar & detail kategori ikut berubah.
       queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+      queryClient.invalidateQueries({ queryKey: loanKeys.all }),
     ]);
 }
 

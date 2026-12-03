@@ -1,5 +1,6 @@
 import {
   Building2Icon,
+  HandshakeIcon,
   PackageIcon,
   TagsIcon,
   LayoutDashboardIcon,
@@ -30,6 +31,7 @@ export const NAVIGATION: NavGroup[] = [
     label: "Inventaris",
     items: [
       { title: "Aset", href: "/assets", icon: PackageIcon },
+      { title: "Peminjaman", href: "/loans", icon: HandshakeIcon },
       { title: "Kategori", href: "/categories", icon: TagsIcon },
     ],
   },

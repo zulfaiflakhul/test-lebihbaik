@@ -15,7 +15,7 @@ class UserRepository
     public const SORTABLE = ['name', 'email', 'role', 'created_at', 'last_login_at'];
 
     /**
-     * @param  array{search?: ?string, role?: ?string, division_id?: ?string, is_active?: ?bool, sort?: ?string, direction?: ?string}  $filters
+     * @param  array{search?: ?string, name_only?: bool, role?: ?string, division_id?: ?string, is_active?: ?bool, sort?: ?string, direction?: ?string}  $filters
      */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -24,12 +24,12 @@ class UserRepository
 
         return User::query()
             ->with('division')
-            ->when($filters['search'] ?? null, function (Builder $query, string $search) {
+            ->when($filters['search'] ?? null, function (Builder $query, string $search) use ($filters) {
                 $pattern = LikePattern::contains($search);
 
                 $query->where(fn (Builder $query) => $query
                     ->where('name', 'ILIKE', $pattern)
-                    ->orWhere('email', 'ILIKE', $pattern));
+                    ->unless($filters['name_only'] ?? false, fn (Builder $query) => $query->orWhere('email', 'ILIKE', $pattern)));
             })
             ->when($filters['role'] ?? null, fn (Builder $query, string $role) => $query->where('role', $role))
             ->when($filters['division_id'] ?? null, fn (Builder $query, string $id) => $query->where('division_id', $id))

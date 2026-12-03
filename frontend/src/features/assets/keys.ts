@@ -6,5 +6,6 @@ export const assetKeys = {
   lists: () => [...assetKeys.all, "list"] as const,
   list: (query: AssetListQuery, categoryId?: string) =>
     [...assetKeys.lists(), categoryId ?? "all", query] as const,
+  availableOptions: () => [...assetKeys.all, "available-options"] as const,
   detail: (id: string) => [...assetKeys.all, "detail", id] as const,
 };
