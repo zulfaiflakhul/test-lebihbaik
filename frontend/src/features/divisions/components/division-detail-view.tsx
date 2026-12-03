@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { CodeBadge } from "@/components/common/code-badge";
+import { DetailItem, DetailList } from "@/components/common/detail-list";
+import { DetailPageSkeleton } from "@/components/common/page-skeleton";
 import { ErrorState } from "@/components/common/states";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,21 +17,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { UsersTable } from "@/features/users/components/users-table";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { useDivision } from "../hooks";
 import { DeleteDivisionDialog } from "./delete-division-dialog";
 import { DivisionFormDialog } from "./division-form-dialog";
-
-function DetailItem({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm font-medium">{children}</dd>
-    </div>
-  );
-}
 
 export function DivisionDetailView({ id }: { id: string }) {
   const router = useRouter();
@@ -39,12 +31,7 @@ export function DivisionDetailView({ id }: { id: string }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-6">
-        <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-32 w-full rounded-xl" />
-      </div>
-    );
+    return <DetailPageSkeleton />;
   }
 
   if (isError || !division) {
@@ -57,9 +44,7 @@ export function DivisionDetailView({ id }: { id: string }) {
         title={
           <span className="flex items-center gap-3">
             {division.name}
-            <Badge variant="outline" className="font-mono">
-              {division.code}
-            </Badge>
+            <CodeBadge code={division.code} />
           </span>
         }
         description="Detail divisi dan pengguna di dalamnya."
@@ -81,14 +66,14 @@ export function DivisionDetailView({ id }: { id: string }) {
 
       <Card>
         <CardContent>
-          <dl className="grid grid-cols-2 gap-6 md:grid-cols-4">
+          <DetailList>
             <DetailItem label="Kode">{division.code}</DetailItem>
             <DetailItem label="Jumlah pengguna">
               {formatNumber(division.users_count ?? 0)}
             </DetailItem>
             <DetailItem label="Dibuat">{formatDateTime(division.created_at)}</DetailItem>
             <DetailItem label="Terakhir diubah">{formatDateTime(division.updated_at)}</DetailItem>
-          </dl>
+          </DetailList>
         </CardContent>
       </Card>
 

@@ -13,3 +13,13 @@ export function ListPageSkeleton() {
     </div>
   );
 }
+
+/** Fallback untuk halaman detail (judul + kartu ringkasan). */
+export function DetailPageSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-9 w-64" />
+      <Skeleton className="h-32 w-full rounded-xl" />
+    </div>
+  );
+}

@@ -7,6 +7,8 @@ type AuthContextValue = {
   user: AuthUser;
   hasRole: (...roles: UserRole[]) => boolean;
   isAdmin: boolean;
+  /** Selaras dengan User::canManageAssets() di backend (admin & manajer aset). */
+  canManageAssets: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -27,6 +29,7 @@ export function AuthProvider({
       user,
       hasRole: (...roles) => roles.includes(user.role.value),
       isAdmin: user.role.value === "admin",
+      canManageAssets: user.role.value === "admin" || user.role.value === "asset_manager",
     }),
     [user],
   );

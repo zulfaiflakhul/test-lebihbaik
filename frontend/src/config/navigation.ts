@@ -1,5 +1,7 @@
 import {
   Building2Icon,
+  PackageIcon,
+  TagsIcon,
   LayoutDashboardIcon,
   UsersIcon,
   type LucideIcon,
@@ -23,6 +25,13 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Umum",
     items: [{ title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon }],
+  },
+  {
+    label: "Inventaris",
+    items: [
+      { title: "Aset", href: "/assets", icon: PackageIcon },
+      { title: "Kategori", href: "/categories", icon: TagsIcon },
+    ],
   },
   {
     label: "Master Data",

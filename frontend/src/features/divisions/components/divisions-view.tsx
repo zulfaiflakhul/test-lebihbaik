@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { EyeIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { CodeBadge } from "@/components/common/code-badge";
 import { SearchInput } from "@/components/common/search-input";
 import { ErrorState, TableEmptyState } from "@/components/common/states";
 import { DataTable } from "@/components/data-table/data-table";
@@ -13,7 +14,6 @@ import { DataTablePagination } from "@/components/data-table/data-table-paginati
 import { DataTableRowActions } from "@/components/data-table/data-table-row-actions";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { PageHeader } from "@/components/layout/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useListParams } from "@/hooks/use-list-params";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -42,11 +42,7 @@ export function DivisionsView() {
         accessorKey: "code",
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Kode" />,
-        cell: ({ row }) => (
-          <Badge variant="outline" className="font-mono">
-            {row.original.code}
-          </Badge>
-        ),
+        cell: ({ row }) => <CodeBadge code={row.original.code} />,
         meta: { className: "w-32" },
       },
       {
