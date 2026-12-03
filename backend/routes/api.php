@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Division\DivisionController;
+use App\Http\Controllers\Division\DivisionUserController;
+use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('auth.')->group(function () {
@@ -12,4 +15,12 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
     });
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('divisions', DivisionController::class);
+    Route::get('divisions/{division}/users', [DivisionUserController::class, 'index'])
+        ->name('divisions.users.index');
+
+    Route::apiResource('users', UserController::class);
 });

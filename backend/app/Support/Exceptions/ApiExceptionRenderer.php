@@ -4,6 +4,8 @@ namespace App\Support\Exceptions;
 
 use App\Support\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -25,8 +27,15 @@ final class ApiExceptionRenderer
             $e instanceof ValidationException => self::validation($e),
             $e instanceof AuthenticationException => ApiResponse::error('Sesi Anda telah berakhir. Silakan login kembali.', 401),
             $e instanceof HttpExceptionInterface => self::http($e),
+            $e instanceof UniqueConstraintViolationException => ApiResponse::error('Data yang sama sudah ada.', 409),
+            $e instanceof QueryException && self::isForeignKeyViolation($e) => ApiResponse::error('Data tidak dapat diubah atau dihapus karena masih digunakan oleh data lain.', 409),
             default => ApiResponse::error(self::SERVER_ERROR, 500),
         };
+    }
+
+    private static function isForeignKeyViolation(QueryException $e): bool
+    {
+        return ($e->errorInfo[0] ?? null) === '23503';
     }
 
     private static function validation(ValidationException $e): JsonResponse

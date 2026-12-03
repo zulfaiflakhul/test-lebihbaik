@@ -39,7 +39,15 @@ return [
     'present' => ':Attribute harus ada.',
     'regex' => 'Format :attribute tidak valid.',
     'required' => ':Attribute wajib diisi.',
+    'password' => [
+        'letters' => ':Attribute harus mengandung setidaknya satu huruf.',
+        'mixed' => ':Attribute harus mengandung huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus mengandung setidaknya satu angka.',
+        'symbols' => ':Attribute harus mengandung setidaknya satu simbol.',
+        'uncompromised' => ':Attribute pernah bocor di kebocoran data. Gunakan :attribute lain.',
+    ],
     'required_if' => ':Attribute wajib diisi jika :other bernilai :value.',
+    'required_unless' => ':Attribute wajib diisi kecuali :other bernilai :values.',
     'required_with' => ':Attribute wajib diisi jika :values diisi.',
     'same' => ':Attribute dan :other harus sama.',
     'size' => [

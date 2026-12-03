@@ -32,6 +32,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);

@@ -3,9 +3,33 @@
 namespace App\Support;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ApiResponse
 {
+    /**
+     * @param  class-string<JsonResource>  $resource
+     */
+    public static function paginated(LengthAwarePaginator $paginator, string $resource, string $message = 'Berhasil.'): JsonResponse
+    {
+        return self::success(
+            $resource::collection($paginator->getCollection())->resolve(),
+            $message,
+            200,
+            [
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                    'last_page' => $paginator->lastPage(),
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                ],
+            ],
+        );
+    }
+
     /**
      * @param  array<string, mixed>  $meta
      */
