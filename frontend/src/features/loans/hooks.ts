@@ -7,6 +7,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { assetKeys } from "@/features/assets/keys";
+import { auditLogKeys } from "@/features/audit-logs/keys";
+import { dashboardKeys } from "@/features/dashboard/keys";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { loanApi, type LoanListQuery } from "./api";
 import { borrowerKeys, loanKeys } from "./keys";
@@ -32,10 +34,11 @@ export function useBorrowers(search: string, enabled = true) {
   });
 }
 
-export function useLoan(id: string) {
+export function useLoan(id: string, enabled = true) {
   return useQuery({
     queryKey: loanKeys.detail(id),
     queryFn: () => loanApi.get(id),
+    enabled,
   });
 }
 
@@ -45,6 +48,8 @@ function useInvalidateLoans() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: loanKeys.all }),
       queryClient.invalidateQueries({ queryKey: assetKeys.all }),
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      queryClient.invalidateQueries({ queryKey: auditLogKeys.all }),
     ]);
 }
 

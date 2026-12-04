@@ -15,6 +15,24 @@ export const ASSET_STATUSES = ASSET_STATUS_OPTIONS.map((option) => option.value)
   ...AssetStatus[],
 ];
 
+export type AssetActiveLoan = {
+  id: string;
+  loan_number: string;
+  borrower_name: string;
+  division_name: string;
+  loan_date: string;
+  due_date: string;
+  is_overdue: boolean;
+};
+
+export type AssetDamage = {
+  loan_id: string;
+  loan_number: string;
+  notes: string | null;
+  reported_by: string;
+  reported_at: string | null;
+};
+
 /** App\Http\Resources\Asset\AssetResource */
 export type Asset = {
   id: string;
@@ -22,6 +40,10 @@ export type Asset = {
   name: string;
   category?: Category | null;
   status: { value: AssetStatus; label: string };
+  /** Peminjaman yang sedang berjalan; null bila aset tidak sedang dipinjam. */
+  active_loan?: AssetActiveLoan | null;
+  /** Catatan kerusakan dari pengembalian terakhir; hanya di detail dan saat status Rusak. */
+  damage?: AssetDamage | null;
   location: string | null;
   description: string | null;
   /** Hanya dimuat di detail / setelah tambah & ubah. */

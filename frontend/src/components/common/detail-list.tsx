@@ -29,3 +29,34 @@ export function DetailItem({
     </div>
   );
 }
+
+/** Daftar baris label–nilai bersekat garis, untuk kartu informasi. */
+export function InfoRows({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return <dl className={cn("flex flex-col divide-y", className)}>{children}</dl>;
+}
+
+export function InfoRow({
+  label,
+  icon: Icon,
+  children,
+}: {
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+      <dt className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+        {Icon && <Icon className="size-4" />}
+        {label}
+      </dt>
+      <dd className="min-w-0 text-right text-sm font-medium break-words">{children}</dd>
+    </div>
+  );
+}

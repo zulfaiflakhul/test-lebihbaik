@@ -4,6 +4,7 @@ import { useEffect, useId } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { UsersIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { FormDialog } from "@/components/form/form-dialog";
@@ -88,6 +89,7 @@ export function UserFormDialog({
 
   return (
     <FormDialog
+      icon={UsersIcon}
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Ubah pengguna" : "Tambah pengguna"}

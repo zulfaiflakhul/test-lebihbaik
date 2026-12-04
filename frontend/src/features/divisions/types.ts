@@ -4,6 +4,7 @@ export type Division = {
   code: string;
   name: string;
   users_count?: number;
+  active_loans_count?: number;
   created_at: string | null;
   updated_at: string | null;
 };

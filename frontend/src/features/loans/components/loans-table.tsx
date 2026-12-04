@@ -13,13 +13,14 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { DataTableRowActions } from "@/components/data-table/data-table-row-actions";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useDivisionOptions } from "@/features/divisions/hooks";
 import { useListParams } from "@/hooks/use-list-params";
-import { cn } from "@/lib/utils";
-import { formatDate } from "@/lib/format";
+import { formatDate, initials } from "@/lib/format";
 import { useLoans } from "../hooks";
 import { LOAN_STATUS_OPTIONS, OVERDUE_OPTIONS, type Loan } from "../types";
+import { DueDateCell } from "./due-date-cell";
 import { LoanFormDialog } from "./loan-form-dialog";
 import { LoanStatusBadge } from "./loan-status-badge";
 import { ReturnLoanDialog } from "./return-loan-dialog";
@@ -72,8 +73,9 @@ export function LoansTable({ assetId }: LoansTableProps) {
               >
                 {row.original.asset.name}
               </Link>
-              <span className="truncate font-mono text-xs text-muted-foreground">
-                {row.original.asset.code}
+              <span className="truncate text-xs text-muted-foreground">
+                <span className="font-mono">{row.original.asset.code}</span>
+                {row.original.asset.category && ` · ${row.original.asset.category.name}`}
               </span>
             </div>
           ) : (
@@ -89,11 +91,16 @@ export function LoansTable({ assetId }: LoansTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Peminjam" />,
         cell: ({ row }) => (
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{row.original.borrower_name}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              {row.original.division.name}
-            </span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Avatar className="size-8">
+              <AvatarFallback className="text-xs">{initials(row.original.borrower_name)}</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate font-medium">{row.original.borrower_name}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {row.original.division.name}
+              </span>
+            </div>
           </div>
         ),
       },
@@ -113,9 +120,11 @@ export function LoansTable({ assetId }: LoansTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Jatuh tempo" />,
         cell: ({ row }) => (
-          <span className={cn(row.original.is_overdue ? "text-destructive" : "text-muted-foreground")}>
-            {formatDate(row.original.due_date)}
-          </span>
+          <DueDateCell
+            dueDate={row.original.due_date}
+            active={row.original.status.value === "borrowed"}
+            showOverdueText={false}
+          />
         ),
         meta: { className: "w-36" },
       },
@@ -202,6 +211,11 @@ export function LoansTable({ assetId }: LoansTableProps) {
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => row.id}
+            rowClassName={(loan) =>
+              loan.is_overdue
+                ? "bg-red-500/5 hover:bg-red-500/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-red-500)]"
+                : undefined
+            }
             isLoading={isLoading}
             isFetching={isFetching}
             sorting={{ sort: params.sort, direction: params.direction }}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
-import { EyeIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { EyeIcon, PencilIcon, PlusIcon, TagsIcon, Trash2Icon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
 import { SearchInput } from "@/components/common/search-input";
@@ -16,7 +16,8 @@ import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { useListParams } from "@/hooks/use-list-params";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { AssetAvailability } from "./asset-availability";
 import { useCategories } from "../hooks";
 import type { Category } from "../types";
 import { CategoryFormDialog } from "./category-form-dialog";
@@ -68,9 +69,14 @@ export function CategoriesView() {
       },
       {
         id: "assets_count",
-        header: "Jumlah aset",
-        cell: ({ row }) => formatNumber(row.original.assets_count ?? 0),
-        meta: { className: "w-32 text-right" },
+        header: "Ketersediaan aset",
+        cell: ({ row }) => (
+          <AssetAvailability
+            total={row.original.assets_count ?? 0}
+            available={row.original.available_assets_count ?? 0}
+          />
+        ),
+        meta: { className: "w-56" },
       },
       {
         id: "created_at",
@@ -121,6 +127,7 @@ export function CategoriesView() {
   return (
     <>
       <PageHeader
+        icon={TagsIcon}
         title="Kategori Aset"
         description="Kelompokkan aset berdasarkan jenisnya."
         actions={

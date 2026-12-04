@@ -6,9 +6,10 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { auditLogKeys } from "@/features/audit-logs/keys";
 import { categoryKeys } from "@/features/categories/keys";
+import { dashboardKeys } from "@/features/dashboard/keys";
 import { loanKeys } from "@/features/loans/keys";
-import type { Option } from "@/types/api";
 import { assetApi, type AssetListQuery } from "./api";
 import { assetKeys } from "./keys";
 import type { AssetPayload } from "./types";
@@ -26,24 +27,28 @@ export function useAssets(query: AssetListQuery, categoryId?: string) {
   });
 }
 
-export function useAvailableAssetOptions(enabled = true) {
+export function useAvailableAssets(query: { search?: string; page?: number }, enabled = true) {
+  const finalQuery: AssetListQuery = {
+    status: "available",
+    search: query.search || undefined,
+    page: query.page,
+    per_page: 6,
+    sort: "name",
+    direction: "asc",
+  };
   return useQuery({
-    queryKey: assetKeys.availableOptions(),
-    queryFn: () =>
-      assetApi.list({ status: "available", per_page: 100, sort: "name", direction: "asc" }),
-    select: (result): Option[] =>
-      result.items.map((asset) => ({
-        value: asset.id,
-        label: `${asset.code} — ${asset.name}`,
-      })),
+    queryKey: assetKeys.list(finalQuery, "available"),
+    queryFn: () => assetApi.list(finalQuery),
+    placeholderData: keepPreviousData,
     enabled,
   });
 }
 
-export function useAsset(id: string) {
+export function useAsset(id: string, enabled = true) {
   return useQuery({
     queryKey: assetKeys.detail(id),
     queryFn: () => assetApi.get(id),
+    enabled: enabled && Boolean(id),
   });
 }
 
@@ -55,6 +60,8 @@ function useInvalidateAssets() {
       // assets_count di daftar & detail kategori ikut berubah.
       queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
       queryClient.invalidateQueries({ queryKey: loanKeys.all }),
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      queryClient.invalidateQueries({ queryKey: auditLogKeys.all }),
     ]);
 }
 

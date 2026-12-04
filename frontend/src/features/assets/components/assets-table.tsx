@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
-import { EyeIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { EyeIcon, MapPinIcon, PackageIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
 import { FilterSelect } from "@/components/common/filter-select";
@@ -16,6 +16,7 @@ import { DataTableRowActions } from "@/components/data-table/data-table-row-acti
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { Button } from "@/components/ui/button";
 import { useCategoryOptions } from "@/features/categories/hooks";
+import { DueDateCell } from "@/features/loans/components/due-date-cell";
 import { useListParams } from "@/hooks/use-list-params";
 import { formatDate } from "@/lib/format";
 import { useAssets } from "../hooks";
@@ -69,18 +70,24 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Nama barang" />,
         cell: ({ row }) => (
-          <div className="flex min-w-0 flex-col">
-            <Link
-              href={`/assets/${row.original.id}`}
-              className="truncate font-medium underline-offset-4 hover:underline"
-            >
-              {row.original.name}
-            </Link>
-            {row.original.location && (
-              <span className="truncate text-xs text-muted-foreground">
-                {row.original.location}
-              </span>
-            )}
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <PackageIcon className="size-4" />
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <Link
+                href={`/assets/${row.original.id}`}
+                className="truncate font-medium underline-offset-4 hover:underline"
+              >
+                {row.original.name}
+              </Link>
+              {row.original.location && (
+                <span className="inline-flex items-center gap-1 truncate text-xs text-muted-foreground">
+                  <MapPinIcon className="size-3 shrink-0" />
+                  {row.original.location}
+                </span>
+              )}
+            </div>
           </div>
         ),
       },
@@ -112,6 +119,35 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
         header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
         cell: ({ row }) => <AssetStatusBadge status={row.original.status} />,
         meta: { className: "w-32" },
+      },
+      {
+        id: "active_loan",
+        header: "Peminjam saat ini",
+        cell: ({ row }) => {
+          const loan = row.original.active_loan;
+          if (!loan) return <span className="text-muted-foreground">-</span>;
+          return (
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <Link
+                href={`/loans/${loan.id}`}
+                className="truncate text-sm font-medium underline-offset-4 hover:underline"
+              >
+                {loan.borrower_name}
+              </Link>
+              <span className="truncate text-xs text-muted-foreground">{loan.division_name}</span>
+            </div>
+          );
+        },
+      },
+      {
+        id: "due_date",
+        header: "Jatuh tempo",
+        cell: ({ row }) => {
+          const loan = row.original.active_loan;
+          if (!loan) return <span className="text-muted-foreground">-</span>;
+          return <DueDateCell dueDate={loan.due_date} active />;
+        },
+        meta: { className: "w-40" },
       },
       {
         id: "created_at",
@@ -204,6 +240,11 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
             columns={columns}
             data={data?.items ?? []}
             getRowId={(row) => row.id}
+            rowClassName={(asset) =>
+              asset.active_loan?.is_overdue
+                ? "bg-red-500/5 hover:bg-red-500/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-red-500)]"
+                : undefined
+            }
             isLoading={isLoading}
             isFetching={isFetching}
             sorting={{ sort: params.sort, direction: params.direction }}

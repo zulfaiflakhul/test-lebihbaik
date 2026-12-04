@@ -3,17 +3,21 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { HandshakeIcon } from "lucide-react";
 import { toast } from "sonner";
 import { FormCombobox, type ComboboxOption } from "@/components/form/form-combobox";
 import { FormDialog } from "@/components/form/form-dialog";
+import { FormField } from "@/components/form/form-field";
 import { FormInput } from "@/components/form/form-input";
 import { FormSelect } from "@/components/form/form-select";
 import { FormSwitch } from "@/components/form/form-switch";
 import { FormTextarea } from "@/components/form/form-textarea";
+import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
-import { useAvailableAssetOptions } from "@/features/assets/hooks";
+import { AssetPicker } from "@/features/assets/components/asset-picker";
 import { useDivisionOptions } from "@/features/divisions/hooks";
 import { handleFormError } from "@/lib/form";
+import { addDays, toDateInputValue } from "@/lib/format";
 import { useBorrowers, useCreateLoan } from "../hooks";
 import {
   emptyLoanForm,
@@ -22,6 +26,8 @@ import {
   toLoanPayload,
   type LoanFormValues,
 } from "../schema";
+
+const DUE_PRESETS = [3, 7, 14, 30] as const;
 
 type LoanFormDialogProps = {
   open: boolean;
@@ -32,7 +38,6 @@ type LoanFormDialogProps = {
 export function LoanFormDialog({ open, onOpenChange, defaultAssetId }: LoanFormDialogProps) {
   const formId = useId();
   const createMutation = useCreateLoan();
-  const assets = useAvailableAssetOptions(open);
   const divisions = useDivisionOptions(open);
   const [borrowerSearch, setBorrowerSearch] = useState("");
   const borrowers = useBorrowers(borrowerSearch, open);
@@ -64,6 +69,15 @@ export function LoanFormDialog({ open, onOpenChange, defaultAssetId }: LoanFormD
     if (divisionId) form.setValue("division_id", divisionId, { shouldValidate: true });
   };
 
+  const setDueIn = (days: number) => {
+    const start = form.getValues("loan_date");
+    const base = /^\d{4}-\d{2}-\d{2}$/.test(start) ? new Date(`${start}T00:00:00`) : new Date();
+    form.setValue("due_date", toDateInputValue(addDays(base, days)), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const res = await createMutation.mutateAsync(toLoanPayload(values));
@@ -75,30 +89,38 @@ export function LoanFormDialog({ open, onOpenChange, defaultAssetId }: LoanFormD
   });
 
   const isSubmitting = form.formState.isSubmitting;
-  const noAssetAvailable = !assets.isLoading && (assets.data?.length ?? 0) === 0;
 
   return (
     <FormDialog
+      icon={HandshakeIcon}
       open={open}
       onOpenChange={onOpenChange}
       title="Catat peminjaman"
       description="Status aset otomatis menjadi Dipinjam setelah disimpan."
       formId={formId}
       isSubmitting={isSubmitting}
-      submitDisabled={noAssetAvailable}
+      className="sm:max-w-2xl"
       submitLabel="Catat peminjaman"
     >
       <form id={formId} onSubmit={onSubmit} noValidate>
         <FieldGroup>
-          <FormSelect
+          <FormField
             control={form.control}
             name="asset_id"
             label="Aset"
-            options={assets.data ?? []}
-            placeholder={assets.isLoading ? "Memuat aset..." : "Pilih aset tersedia"}
-            description={noAssetAvailable ? "Tidak ada aset yang berstatus Tersedia." : undefined}
-            disabled={isSubmitting || assets.isLoading}
-          />
+            description="Klik baris untuk memilih aset berstatus Tersedia."
+          >
+            {({ field, id, invalid }) => (
+              <AssetPicker
+                id={id}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                invalid={invalid}
+                disabled={isSubmitting}
+              />
+            )}
+          </FormField>
           {isGuest ? (
             <FormInput
               control={form.control}
@@ -153,6 +175,21 @@ export function LoanFormDialog({ open, onOpenChange, defaultAssetId }: LoanFormD
               type="date"
               disabled={isSubmitting}
             />
+          </div>
+          <div className="-mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground">Lama pinjam:</span>
+            {DUE_PRESETS.map((days) => (
+              <Button
+                key={days}
+                type="button"
+                variant="outline"
+                size="xs"
+                disabled={isSubmitting}
+                onClick={() => setDueIn(days)}
+              >
+                {days} hari
+              </Button>
+            ))}
           </div>
           <FormTextarea
             control={form.control}

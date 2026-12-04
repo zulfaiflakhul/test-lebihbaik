@@ -36,6 +36,8 @@ type DataTableProps<TData> = {
   empty?: React.ReactNode;
   getRowId?: (row: TData) => string;
   skeletonRows?: number;
+  /** Kelas tambahan per baris, mis. untuk menyorot baris terlambat. */
+  rowClassName?: (row: TData) => string | undefined;
 };
 
 /**
@@ -53,6 +55,7 @@ export function DataTable<TData>({
   empty,
   getRowId,
   skeletonRows = 5,
+  rowClassName,
 }: DataTableProps<TData>) {
   const sortingState: SortingState = sorting?.sort
     ? [{ id: sorting.sort, desc: sorting.direction === "desc" }]
@@ -84,9 +87,9 @@ export function DataTable<TData>({
   const columnCount = table.getVisibleLeafColumns().length;
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-background">
+    <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <Table>
-        <TableHeader className="bg-muted/50">
+        <TableHeader className="bg-muted/40 [&_th]:text-xs [&_th]:font-medium [&_th]:tracking-wide [&_th]:text-muted-foreground">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-transparent">
               {headerGroup.headers.map((header) => (
@@ -118,7 +121,7 @@ export function DataTable<TData>({
             ))
           ) : table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow key={row.id} className={rowClassName?.(row.original)}>
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}

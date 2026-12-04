@@ -1,14 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  Building2Icon,
+  CalendarPlusIcon,
+  HandshakeIcon,
+  PencilIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
-import { DetailItem, DetailList } from "@/components/common/detail-list";
+import { DetailHero, HeroMeta } from "@/components/common/detail-hero";
+import { StatStrip } from "@/components/common/stat-strip";
 import { DetailPageSkeleton } from "@/components/common/page-skeleton";
 import { ErrorState } from "@/components/common/states";
-import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,7 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { UsersTable } from "@/features/users/components/users-table";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { useDivision } from "../hooks";
 import { DeleteDivisionDialog } from "./delete-division-dialog";
 import { DivisionFormDialog } from "./division-form-dialog";
@@ -38,44 +46,56 @@ export function DivisionDetailView({ id }: { id: string }) {
     return <ErrorState error={error} onRetry={() => refetch()} />;
   }
 
+  const activeLoans = division.active_loans_count ?? 0;
+
   return (
     <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            {division.name}
-            <CodeBadge code={division.code} />
-          </span>
+      <DetailHero
+        icon={Building2Icon}
+        title={division.name}
+        badges={<CodeBadge code={division.code} />}
+        description="Anggota divisi dan peminjaman aset yang sedang berjalan."
+        meta={
+          <>
+            <HeroMeta icon={CalendarPlusIcon}>Dibuat {formatDate(division.created_at)}</HeroMeta>
+            <HeroMeta icon={PencilIcon}>Diubah {formatDate(division.updated_at)}</HeroMeta>
+          </>
         }
-        description="Detail divisi dan pengguna di dalamnya."
         actions={
-          isAdmin && (
-            <>
-              <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <PencilIcon data-icon="inline-start" />
-                Ubah
-              </Button>
-              <Button variant="outline" onClick={() => setDeleteOpen(true)}>
-                <Trash2Icon data-icon="inline-start" />
-                Hapus
-              </Button>
-            </>
-          )
+          <>
+            <Button variant="outline" render={<Link href={`/loans?division_id=${division.id}`} />} nativeButton={false}>
+              <HandshakeIcon data-icon="inline-start" />
+              Peminjaman divisi
+            </Button>
+            {isAdmin && (
+              <>
+                <Button variant="outline" onClick={() => setEditOpen(true)}>
+                  <PencilIcon data-icon="inline-start" />
+                  Ubah
+                </Button>
+                <Button variant="outline" onClick={() => setDeleteOpen(true)}>
+                  <Trash2Icon data-icon="inline-start" />
+                  Hapus
+                </Button>
+              </>
+            )}
+          </>
         }
       />
 
-      <Card>
-        <CardContent>
-          <DetailList>
-            <DetailItem label="Kode">{division.code}</DetailItem>
-            <DetailItem label="Jumlah pengguna">
-              {formatNumber(division.users_count ?? 0)}
-            </DetailItem>
-            <DetailItem label="Dibuat">{formatDateTime(division.created_at)}</DetailItem>
-            <DetailItem label="Terakhir diubah">{formatDateTime(division.updated_at)}</DetailItem>
-          </DetailList>
-        </CardContent>
-      </Card>
+      <StatStrip
+        items={[
+          { label: "Pengguna", value: division.users_count ?? 0, icon: UsersIcon, tone: "blue" },
+          {
+            label: "Aset sedang dipinjam",
+            value: activeLoans,
+            icon: HandshakeIcon,
+            tone: activeLoans > 0 ? "amber" : "neutral",
+            href: `/loans?status=borrowed&division_id=${division.id}`,
+          },
+        ]}
+        className="lg:grid-cols-2"
+      />
 
       {/* Daftar pengguna hanya untuk admin (UserPolicy::viewAny). */}
       {isAdmin && (

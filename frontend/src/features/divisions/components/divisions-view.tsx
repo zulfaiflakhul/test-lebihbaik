@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
-import { EyeIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  Building2Icon,
+  EyeIcon,
+  HandshakeIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
 import { SearchInput } from "@/components/common/search-input";
@@ -14,6 +22,7 @@ import { DataTablePagination } from "@/components/data-table/data-table-paginati
 import { DataTableRowActions } from "@/components/data-table/data-table-row-actions";
 import { DataTableToolbar } from "@/components/data-table/data-table-toolbar";
 import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useListParams } from "@/hooks/use-list-params";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -61,9 +70,32 @@ export function DivisionsView() {
       },
       {
         id: "users_count",
-        header: "Jumlah pengguna",
-        cell: ({ row }) => formatNumber(row.original.users_count ?? 0),
-        meta: { className: "w-40 text-right" },
+        header: "Pengguna",
+        cell: ({ row }) => (
+          <span className="inline-flex items-center gap-1.5 text-sm">
+            <UsersIcon className="size-3.5 text-muted-foreground" />
+            {formatNumber(row.original.users_count ?? 0)}
+          </span>
+        ),
+        meta: { className: "w-32" },
+      },
+      {
+        id: "active_loans_count",
+        header: "Pinjaman aktif",
+        cell: ({ row }) => {
+          const count = row.original.active_loans_count ?? 0;
+          return count > 0 ? (
+            <Link href={`/loans?status=borrowed&division_id=${row.original.id}`}>
+              <Badge variant="outline" className="gap-1.5 hover:bg-muted">
+                <HandshakeIcon className="text-amber-500" />
+                {formatNumber(count)} aset dipinjam
+              </Badge>
+            </Link>
+          ) : (
+            <span className="text-sm text-muted-foreground">Tidak ada</span>
+          );
+        },
+        meta: { className: "w-48" },
       },
       {
         id: "created_at",
@@ -112,6 +144,7 @@ export function DivisionsView() {
   return (
     <>
       <PageHeader
+        icon={Building2Icon}
         title="Divisi"
         description="Kelola daftar divisi perusahaan."
         actions={

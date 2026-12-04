@@ -5,6 +5,7 @@ export type Category = {
   name: string;
   description: string | null;
   assets_count?: number;
+  available_assets_count?: number;
   created_at: string | null;
   updated_at: string | null;
 };

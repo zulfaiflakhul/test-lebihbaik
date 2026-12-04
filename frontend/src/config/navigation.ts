@@ -24,19 +24,21 @@ export type NavGroup = {
 
 export const NAVIGATION: NavGroup[] = [
   {
-    label: "Umum",
-    items: [{ title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon }],
+    label: "Utama",
+    items: [
+      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
+      { title: "Peminjaman", href: "/loans", icon: HandshakeIcon },
+    ],
   },
   {
     label: "Inventaris",
     items: [
       { title: "Aset", href: "/assets", icon: PackageIcon },
-      { title: "Peminjaman", href: "/loans", icon: HandshakeIcon },
       { title: "Kategori", href: "/categories", icon: TagsIcon },
     ],
   },
   {
-    label: "Master Data",
+    label: "Organisasi",
     items: [
       { title: "Divisi", href: "/divisions", icon: Building2Icon },
       // UserPolicy: hanya admin.

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
+import { ChevronDownIcon, LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,12 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
 import { getErrorMessage } from "@/lib/api";
 import { initials } from "@/lib/format";
 import { logout } from "@/lib/logout";
@@ -38,16 +33,14 @@ function UserIdentity({ name, detail }: { name: string; detail: string }) {
   );
 }
 
-/** Menu akun di footer sidebar: identitas user + logout. */
+/** Menu akun di navbar atas (kanan): identitas user + logout. */
 export function NavUser() {
   const { user } = useAuth();
-  const { isMobile } = useSidebar();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
     setLoggingOut(true);
     try {
-      // Berhasil → hard redirect ke /login (toast ditampilkan di sana).
       await logout();
     } catch (error) {
       toast.error(getErrorMessage(error));
@@ -56,40 +49,33 @@ export function NavUser() {
   }
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                size="lg"
-                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
-                aria-label="Menu akun"
-              />
-            }
-          >
-            <UserIdentity name={user.name} detail={user.role.label} />
-            <ChevronsUpDownIcon className="ml-auto size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            side={isMobile ? "bottom" : "right"}
-            align="end"
-            sideOffset={4}
-            className="w-(--anchor-width) min-w-56"
-          >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="flex items-center gap-2 p-1.5 font-normal text-foreground">
-                <UserIdentity name={user.name} detail={user.email} />
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled={loggingOut} onClick={handleLogout}>
-              <LogOutIcon />
-              {loggingOut ? "Keluar..." : "Keluar"}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" className="h-10 gap-2 px-2" aria-label="Menu akun" />
+        }
+      >
+        <Avatar className="size-8 rounded-md">
+          <AvatarFallback className="rounded-md text-xs">{initials(user.name)}</AvatarFallback>
+        </Avatar>
+        <span className="hidden flex-col text-left text-sm leading-tight sm:flex">
+          <span className="max-w-40 truncate font-medium">{user.name}</span>
+          <span className="text-xs text-muted-foreground">{user.role.label}</span>
+        </span>
+        <ChevronDownIcon className="size-4 text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={8} className="min-w-60">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center gap-2 p-1.5 font-normal text-foreground">
+            <UserIdentity name={user.name} detail={user.email} />
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" disabled={loggingOut} onClick={handleLogout}>
+          <LogOutIcon />
+          {loggingOut ? "Keluar..." : "Keluar"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import { LoadingButton } from "@/components/common/loading-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +16,8 @@ type FormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: React.ReactNode;
+  /** Ikon di samping judul. */
+  icon?: LucideIcon;
   description?: React.ReactNode;
   /** id elemen <form> di dalam children; tombol submit terhubung lewat atribut form. */
   formId: string;
@@ -35,6 +38,7 @@ export function FormDialog({
   open,
   onOpenChange,
   title,
+  icon: Icon,
   description,
   formId,
   submitLabel = "Simpan",
@@ -51,9 +55,16 @@ export function FormDialog({
       }}
     >
       <DialogContent className={className ?? "sm:max-w-lg"}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+        <DialogHeader className="flex-row items-start gap-3">
+          {Icon && (
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Icon className="size-5" />
+            </span>
+          )}
+          <div className="flex min-w-0 flex-col gap-1.5 pr-6">
+            <DialogTitle className="text-base">{title}</DialogTitle>
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </div>
         </DialogHeader>
         <div className="-mx-4 max-h-[65vh] overflow-y-auto px-4 py-1">{children}</div>
         <DialogFooter>

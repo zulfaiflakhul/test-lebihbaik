@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { describeDue } from "../due";
 import type { Loan, LoanStatus } from "../types";
 
 const STATUS_STYLE: Record<LoanStatus, { variant: "secondary" | "outline" | "destructive"; dot: string }> = {
@@ -11,15 +12,27 @@ const STATUS_STYLE: Record<LoanStatus, { variant: "secondary" | "outline" | "des
   cancelled: { variant: "outline", dot: "bg-muted-foreground" },
 };
 
-export function LoanStatusBadge({ loan }: { loan: Pick<Loan, "status" | "is_overdue"> }) {
-  const style = loan.is_overdue
-    ? { variant: "destructive" as const, dot: "bg-destructive" }
-    : STATUS_STYLE[loan.status.value];
+/** Badge status; pinjaman terlambat tampil merah dengan lama keterlambatan. */
+export function LoanStatusBadge({
+  loan,
+}: {
+  loan: Pick<Loan, "status" | "is_overdue"> & Partial<Pick<Loan, "due_date">>;
+}) {
+  if (loan.is_overdue) {
+    return (
+      <Badge variant="destructive" className="gap-1.5">
+        <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-destructive" />
+        {loan.due_date ? describeDue(loan.due_date).short : "Terlambat"}
+      </Badge>
+    );
+  }
+
+  const style = STATUS_STYLE[loan.status.value];
 
   return (
     <Badge variant={style.variant} className="gap-1.5">
       <span aria-hidden className={cn("size-1.5 rounded-full", style.dot)} />
-      {loan.is_overdue ? "Terlambat" : loan.status.label}
+      {loan.status.label}
     </Badge>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { PackageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/form/form-dialog";
 import { FormInput } from "@/components/form/form-input";
@@ -22,8 +23,8 @@ import {
 } from "../schema";
 import { ASSET_STATUS_OPTIONS, type Asset } from "../types";
 
-/** Aset baru tidak bisa langsung berstatus "Dipinjam" — status itu berasal dari peminjaman. */
-const CREATE_STATUS_OPTIONS = ASSET_STATUS_OPTIONS.filter((option) => option.value !== "borrowed");
+/** "Dipinjam" hanya berasal dari pencatatan peminjaman, bukan dari form aset. */
+const MANUAL_STATUS_OPTIONS = ASSET_STATUS_OPTIONS.filter((option) => option.value !== "borrowed");
 
 type AssetFormDialogProps = {
   open: boolean;
@@ -81,6 +82,7 @@ export function AssetFormDialog({
 
   return (
     <FormDialog
+      icon={PackageIcon}
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Ubah aset" : "Tambah aset"}
@@ -126,7 +128,7 @@ export function AssetFormDialog({
             control={form.control}
             name="status"
             label="Status"
-            options={isEdit ? ASSET_STATUS_OPTIONS : CREATE_STATUS_OPTIONS}
+            options={isBorrowed ? ASSET_STATUS_OPTIONS : MANUAL_STATUS_OPTIONS}
             description={
               isBorrowed
                 ? "Status tidak dapat diubah selama aset dalam proses peminjaman."

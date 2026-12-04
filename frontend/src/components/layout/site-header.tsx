@@ -11,6 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { NavUser } from "@/components/layout/nav-user";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { findActiveNavItem } from "@/config/navigation";
@@ -47,6 +48,9 @@ export function SiteHeader() {
           ))}
         </BreadcrumbList>
       </Breadcrumb>
+      <div className="ml-auto">
+        <NavUser />
+      </div>
     </header>
   );
 }

@@ -4,10 +4,6 @@ import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-/**
- * Custom toast: selalu di pojok kanan atas, monokrom (grayscale),
- * tanpa richColors agar success/error/warning tetap hitam-putih.
- */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolvedTheme = "light" } = useTheme()
 
@@ -45,6 +41,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
           title: "!text-sm !font-medium !text-foreground",
           description: "!text-xs !text-muted-foreground",
           icon: "!mt-0.5 !text-foreground",
+          error:
+            "data-[type=error]:!border-red-200 data-[type=error]:!bg-red-50 [&_[data-title]]:!text-red-900 [&_[data-description]]:!text-red-700 [&_[data-icon]]:!text-red-600 dark:data-[type=error]:!border-red-900/60 dark:data-[type=error]:!bg-red-950 dark:[&_[data-title]]:!text-red-100 dark:[&_[data-description]]:!text-red-300 dark:[&_[data-icon]]:!text-red-400",
+          success: "[&_[data-icon]]:!text-emerald-600 dark:[&_[data-icon]]:!text-emerald-400",
+          warning: "[&_[data-icon]]:!text-amber-600 dark:[&_[data-icon]]:!text-amber-400",
           actionButton: "!bg-primary !text-primary-foreground !rounded-md",
           cancelButton: "!bg-muted !text-muted-foreground !rounded-md",
           closeButton:

@@ -3,6 +3,7 @@
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Building2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/form/form-dialog";
 import { FormInput } from "@/components/form/form-input";
@@ -61,6 +62,7 @@ export function DivisionFormDialog({ open, onOpenChange, division }: DivisionFor
 
   return (
     <FormDialog
+      icon={Building2Icon}
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Ubah divisi" : "Tambah divisi"}

@@ -2,13 +2,21 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  CalendarPlusIcon,
+  CircleCheckIcon,
+  HandshakeIcon,
+  PackageIcon,
+  PencilIcon,
+  TagsIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { CodeBadge } from "@/components/common/code-badge";
-import { DetailItem, DetailList } from "@/components/common/detail-list";
+import { DetailHero, HeroMeta } from "@/components/common/detail-hero";
+import { StatStrip } from "@/components/common/stat-strip";
 import { DetailPageSkeleton } from "@/components/common/page-skeleton";
 import { ErrorState } from "@/components/common/states";
-import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,7 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { AssetsTable } from "@/features/assets/components/assets-table";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { useCategory } from "../hooks";
 import { CategoryFormDialog } from "./category-form-dialog";
 import { DeleteCategoryDialog } from "./delete-category-dialog";
@@ -38,16 +46,22 @@ export function CategoryDetailView({ id }: { id: string }) {
 
   const hasAssets = (category.assets_count ?? 0) > 0;
 
+  const total = category.assets_count ?? 0;
+  const available = category.available_assets_count ?? 0;
+
   return (
     <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            {category.name}
-            <CodeBadge code={category.code} />
-          </span>
+      <DetailHero
+        icon={TagsIcon}
+        title={category.name}
+        badges={<CodeBadge code={category.code} />}
+        description={category.description || "Belum ada deskripsi kategori."}
+        meta={
+          <>
+            <HeroMeta icon={CalendarPlusIcon}>Dibuat {formatDate(category.created_at)}</HeroMeta>
+            <HeroMeta icon={PencilIcon}>Diubah {formatDate(category.updated_at)}</HeroMeta>
+          </>
         }
-        description="Detail kategori dan aset di dalamnya."
         actions={
           canManageAssets && (
             <>
@@ -71,21 +85,19 @@ export function CategoryDetailView({ id }: { id: string }) {
         }
       />
 
-      <Card>
-        <CardContent className="flex flex-col gap-6">
-          <DetailList>
-            <DetailItem label="Kode">{category.code}</DetailItem>
-            <DetailItem label="Jumlah aset">{formatNumber(category.assets_count ?? 0)}</DetailItem>
-            <DetailItem label="Dibuat">{formatDateTime(category.created_at)}</DetailItem>
-            <DetailItem label="Terakhir diubah">{formatDateTime(category.updated_at)}</DetailItem>
-          </DetailList>
-          <DetailList className="md:grid-cols-1">
-            <DetailItem label="Deskripsi" className="col-span-2 md:col-span-1">
-              {category.description || <span className="text-muted-foreground">-</span>}
-            </DetailItem>
-          </DetailList>
-        </CardContent>
-      </Card>
+      <StatStrip
+        items={[
+          { label: "Total aset", value: total, icon: PackageIcon, tone: "blue" },
+          { label: "Tersedia", value: available, icon: CircleCheckIcon, tone: "emerald" },
+          {
+            label: "Tidak tersedia",
+            value: Math.max(total - available, 0),
+            icon: HandshakeIcon,
+            tone: "amber",
+          },
+        ]}
+        className="lg:grid-cols-3"
+      />
 
       <Card>
         <CardHeader>

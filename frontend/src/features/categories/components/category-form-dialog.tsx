@@ -3,6 +3,7 @@
 import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { TagsIcon } from "lucide-react";
 import { toast } from "sonner";
 import { FormDialog } from "@/components/form/form-dialog";
 import { FormInput } from "@/components/form/form-input";
@@ -62,6 +63,7 @@ export function CategoryFormDialog({ open, onOpenChange, category }: CategoryFor
 
   return (
     <FormDialog
+      icon={TagsIcon}
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Ubah kategori" : "Tambah kategori"}

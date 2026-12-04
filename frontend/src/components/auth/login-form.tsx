@@ -7,13 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { FormInput } from "@/components/form/form-input";
 import { LoadingButton } from "@/components/common/loading-button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { getErrorMessage } from "@/lib/api";
 import { authApi, getSafeRedirect } from "@/lib/auth";
@@ -65,47 +59,43 @@ export function LoginForm() {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl">Masuk</CardTitle>
-        <CardDescription>
-          Masukkan email dan kata sandi akun Anda.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={onSubmit} noValidate>
-          <FieldGroup>
-            <FormInput
-              control={control}
-              name="email"
-              label="Email"
-              type="email"
-              placeholder="nama@perusahaan.com"
-              autoComplete="email"
-              autoFocus
-              disabled={isSubmitting}
-            />
-            <FormInput
-              control={control}
-              name="password"
-              label="Kata sandi"
-              type="password"
-              placeholder="••••••••"
-              autoComplete="current-password"
-              disabled={isSubmitting}
-            />
-            <LoadingButton
-              type="submit"
-              size="lg"
-              className="w-full"
-              loading={isSubmitting}
-              loadingText="Memproses..."
-            >
-              Masuk
-            </LoadingButton>
-          </FieldGroup>
-        </form>
-      </CardContent>
-    </Card>
+    <>
+      <Card>
+        <CardContent className="pt-2">
+          <form onSubmit={onSubmit} noValidate>
+            <FieldGroup>
+              <FormInput
+                control={control}
+                name="email"
+                label="Email"
+                type="email"
+                placeholder="nama@perusahaan.com"
+                autoComplete="email"
+                autoFocus
+                disabled={isSubmitting}
+              />
+              <FormInput
+                control={control}
+                name="password"
+                label="Kata sandi"
+                type="password"
+                placeholder="••••••••"
+                autoComplete="current-password"
+                disabled={isSubmitting}
+              />
+              <LoadingButton
+                type="submit"
+                size="lg"
+                className="w-full"
+                loading={isSubmitting}
+                loadingText="Memproses..."
+              >
+                Masuk
+              </LoadingButton>
+            </FieldGroup>
+          </form>
+        </CardContent>
+      </Card>
+    </>
   );
 }
