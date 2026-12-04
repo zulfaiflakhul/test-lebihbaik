@@ -20,7 +20,7 @@ export function useAuditLogColumns(onView: (log: AuditLog) => void) {
         cell: ({ row }) => (
           <span className="text-muted-foreground">{formatDateTime(row.original.created_at)}</span>
         ),
-        meta: { className: "w-44" },
+        meta: { className: "w-44", label: "Waktu" },
       },
       {
         id: "actor",
@@ -35,12 +35,13 @@ export function useAuditLogColumns(onView: (log: AuditLog) => void) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Aksi" />,
         cell: ({ row }) => <AuditEventBadge event={row.original.event} />,
-        meta: { className: "w-52" },
+        meta: { className: "w-52", label: "Aksi", card: "title" },
       },
       {
         id: "description",
         header: "Deskripsi",
         cell: ({ row }) => <span className="line-clamp-3 break-words">{row.original.description}</span>,
+        meta: { className: "min-w-64 whitespace-normal", card: "full" },
       },
       {
         id: "actions",
@@ -53,7 +54,7 @@ export function useAuditLogColumns(onView: (log: AuditLog) => void) {
             ]}
           />
         ),
-        meta: { className: "w-12 text-right" },
+        meta: { className: "w-12 text-right", card: "actions" },
       },
     ],
     [onView],

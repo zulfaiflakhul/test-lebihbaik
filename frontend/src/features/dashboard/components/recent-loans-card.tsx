@@ -52,7 +52,7 @@ export function RecentLoansCard({
               const returned = loan.status.value === "returned";
               const Icon = returned ? Undo2Icon : HandshakeIcon;
               return (
-                <li key={loan.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <li key={loan.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                   <span
                     className={cn(
                       "flex size-9 shrink-0 items-center justify-center rounded-full",
@@ -66,18 +66,20 @@ export function RecentLoansCard({
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <Link
                       href={`/loans/${loan.id}`}
-                      className="truncate text-sm underline-offset-4 hover:underline"
+                      className="text-sm break-words underline-offset-4 hover:underline"
                     >
                       <span className="font-medium">{loan.borrower_name}</span>{" "}
                       {returned ? "mengembalikan" : "meminjam"}{" "}
                       <span className="font-medium">{loan.asset?.name ?? "aset"}</span>
                     </Link>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="text-xs break-words text-muted-foreground">
                       <span className="font-mono">{loan.loan_number}</span> ·{" "}
                       {returned ? formatDateTime(loan.returned_at) : formatDate(loan.loan_date)}
                     </span>
                   </div>
-                  <LoanStatusBadge loan={loan} />
+                  <div className="shrink-0 pt-0.5">
+                    <LoanStatusBadge loan={loan} />
+                  </div>
                 </li>
               );
             })}

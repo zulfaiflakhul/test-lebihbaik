@@ -52,13 +52,14 @@ export function DivisionsView() {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Kode" />,
         cell: ({ row }) => <CodeBadge code={row.original.code} />,
-        meta: { className: "w-32" },
+        meta: { className: "w-32", label: "Kode" },
       },
       {
         id: "name",
         accessorKey: "name",
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Nama" />,
+        meta: { label: "Nama", card: "title" },
         cell: ({ row }) => (
           <Link
             href={`/divisions/${row.original.id}`}
@@ -105,7 +106,7 @@ export function DivisionsView() {
         cell: ({ row }) => (
           <span className="text-muted-foreground">{formatDate(row.original.created_at)}</span>
         ),
-        meta: { className: "w-40" },
+        meta: { className: "w-40", label: "Dibuat" },
       },
       {
         id: "actions",
@@ -135,7 +136,7 @@ export function DivisionsView() {
             ]}
           />
         ),
-        meta: { className: "w-12 text-right" },
+        meta: { className: "w-12 text-right", card: "actions" },
       },
     ],
     [isAdmin],

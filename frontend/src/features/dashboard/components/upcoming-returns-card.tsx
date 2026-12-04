@@ -55,29 +55,32 @@ export function UpcomingReturnsCard({ summary, onReturn, className }: UpcomingRe
             {loans.map((loan) => {
               const due = describeDue(loan.due_date);
               return (
-                <li key={loan.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <li
+                  key={loan.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"
+                >
                   <span
                     aria-hidden
                     className={cn(
-                      "h-10 w-1 shrink-0 rounded-full",
+                      "min-h-10 w-1 shrink-0 self-stretch rounded-full",
                       due.overdue ? "bg-red-500" : "bg-amber-500",
                     )}
                   />
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex min-w-0 flex-1 basis-44 flex-col gap-0.5">
                     <Link
                       href={`/loans/${loan.id}`}
-                      className="truncate font-medium underline-offset-4 hover:underline"
+                      className="font-medium break-words underline-offset-4 hover:underline"
                     >
                       {loan.asset?.name ?? "-"}{" "}
                       <span className="font-mono text-xs font-normal text-muted-foreground">
                         {loan.asset?.code}
                       </span>
                     </Link>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="text-xs break-words text-muted-foreground">
                       {loan.borrower_name} · {loan.division.name}
                     </span>
                   </div>
-                  <div className="hidden flex-col items-end gap-0.5 text-right sm:flex">
+                  <div className="ml-4 flex flex-col gap-0.5 sm:ml-0 sm:items-end sm:text-right">
                     <span
                       className={cn(
                         "text-xs font-medium",

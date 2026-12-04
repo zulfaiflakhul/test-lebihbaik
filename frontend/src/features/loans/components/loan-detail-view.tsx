@@ -91,9 +91,9 @@ export function LoanDetailView({ id }: { id: string }) {
       {loan.is_overdue && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm"
+          className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-4 text-sm"
         >
-          <TriangleAlertIcon className="size-5 shrink-0 text-red-600 dark:text-red-400" />
+          <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-red-600 dark:text-red-400" />
           <span>
             <span className="font-semibold text-red-700 dark:text-red-300">{due.text}.</span>{" "}
             <span className="text-muted-foreground">
@@ -103,8 +103,8 @@ export function LoanDetailView({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <div className="flex flex-col gap-4 xl:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>Rincian peminjaman</CardTitle>
@@ -116,8 +116,8 @@ export function LoanDetailView({ id }: { id: string }) {
                   <AvatarFallback>{initials(loan.borrower_name)}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-semibold">{loan.borrower_name}</span>
-                  <span className="truncate text-sm text-muted-foreground">
+                  <span className="font-semibold break-words">{loan.borrower_name}</span>
+                  <span className="text-sm break-words text-muted-foreground">
                     {loan.division.name}
                     {loan.borrower ? " · pengguna terdaftar" : " · peminjam tamu"}
                   </span>
@@ -192,7 +192,7 @@ export function LoanDetailView({ id }: { id: string }) {
                   <div className="flex min-w-0 flex-col">
                     <Link
                       href={`/assets/${loan.asset.id}`}
-                      className="truncate font-medium underline-offset-4 hover:underline"
+                      className="font-medium break-words underline-offset-4 hover:underline"
                     >
                       {loan.asset.name}
                     </Link>

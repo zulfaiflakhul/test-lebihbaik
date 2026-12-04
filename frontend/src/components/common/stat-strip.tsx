@@ -49,7 +49,7 @@ export type StatItem = {
 /** Deretan kartu angka ringkas di atas halaman daftar. */
 export function StatStrip({ items, className }: { items: StatItem[]; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 lg:grid-cols-4", className)}>
+    <div className={cn("grid grid-cols-1 gap-3 min-[28rem]:grid-cols-2 lg:grid-cols-4", className)}>
       {items.map((item) => {
         const tone = TONE[item.tone];
         const body = (
@@ -65,7 +65,7 @@ export function StatStrip({ items, className }: { items: StatItem[]; className?:
                   {formatNumber(item.value)}
                 </span>
               )}
-              <span className="truncate text-xs text-muted-foreground">{item.label}</span>
+              <span className="text-xs leading-snug text-muted-foreground">{item.label}</span>
             </span>
           </>
         );

@@ -68,14 +68,14 @@ export function DashboardView() {
         <>
           {data.loans.overdue > 0 && <OverdueAlert count={data.loans.overdue} own={data.scope === "own"} />}
           <StatCards summary={data} />
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 xl:grid-cols-3">
             <UpcomingReturnsCard
               summary={data}
               onReturn={canManageAssets ? setReturning : undefined}
-              className="lg:col-span-2"
+              className="xl:col-span-2"
             />
-            <AssetCompositionCard summary={data} className="lg:row-span-2" />
-            <RecentLoansCard summary={data} className="lg:col-span-2" />
+            <AssetCompositionCard summary={data} className="xl:row-span-2" />
+            <RecentLoansCard summary={data} className="xl:col-span-2" />
           </div>
         </>
       )}
@@ -132,8 +132,8 @@ function DashboardSkeleton() {
           <Skeleton key={index} className="h-36 rounded-xl" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Skeleton className="h-80 rounded-xl xl:col-span-2" />
         <Skeleton className="h-80 rounded-xl" />
       </div>
     </>

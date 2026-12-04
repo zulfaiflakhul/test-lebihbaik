@@ -37,7 +37,7 @@ export function PrintLabelDialog({ asset, url, open, onOpenChange }: PrintLabelD
             <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <PrinterIcon className="size-5" />
             </span>
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1 pr-6">
               <DialogTitle>Cetak label aset</DialogTitle>
               <DialogDescription>
                 Tempel label pada barang. Memindai QR akan membuka halaman detail {asset.code}.
@@ -68,14 +68,14 @@ export function PrintLabelDialog({ asset, url, open, onOpenChange }: PrintLabelD
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Pratinjau cetak</span>
               <span>
                 {copies} label · A4 · ukuran asli
               </span>
             </div>
-            <div className="flex min-h-48 items-center justify-center rounded-xl bg-[repeating-linear-gradient(45deg,transparent,transparent_8px,var(--muted)_8px,var(--muted)_9px)] p-6 ring-1 ring-foreground/10">
-              <div className="rounded-sm shadow-lg ring-1 ring-black/5">
+            <div className="min-h-48 overflow-x-auto rounded-xl bg-[repeating-linear-gradient(45deg,transparent,transparent_8px,var(--muted)_8px,var(--muted)_9px)] p-4 ring-1 ring-foreground/10 sm:p-6">
+              <div className="mx-auto w-fit rounded-sm shadow-lg ring-1 ring-black/5">
                 <AssetLabel asset={asset} url={url} size={size} className="rounded-none" />
               </div>
             </div>

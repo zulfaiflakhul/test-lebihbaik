@@ -66,7 +66,7 @@ export function FormDialog({
             {description && <DialogDescription>{description}</DialogDescription>}
           </div>
         </DialogHeader>
-        <div className="-mx-4 max-h-[65vh] overflow-y-auto px-4 py-1">{children}</div>
+        <div className="-mx-4 max-h-[min(65dvh,calc(100dvh-14rem))] overflow-y-auto px-4 py-1">{children}</div>
         <DialogFooter>
           <Button
             type="button"

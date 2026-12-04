@@ -30,7 +30,7 @@ export function AuditLogDetailDialog({ log, onOpenChange }: AuditLogDetailDialog
               <DialogTitle>{log.event.label}</DialogTitle>
               <DialogDescription>{log.description}</DialogDescription>
             </DialogHeader>
-            <div className="-mx-4 flex max-h-[65vh] flex-col gap-4 overflow-y-auto px-4 py-1">
+            <div className="-mx-4 flex max-h-[min(65dvh,calc(100dvh-14rem))] flex-col gap-4 overflow-y-auto px-4 py-1">
               <DetailList>
                 <DetailItem label="Waktu">{formatDateTime(log.created_at)}</DetailItem>
                 <DetailItem label="Pelaku">

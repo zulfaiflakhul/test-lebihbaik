@@ -70,8 +70,8 @@ export function AssetCompositionCard({
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link href={`/categories/${category.id}`} className="group flex flex-col gap-1.5">
-                    <span className="flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate group-hover:underline">{category.name}</span>
+                    <span className="flex items-start justify-between gap-2 text-sm">
+                      <span className="break-words group-hover:underline">{category.name}</span>
                       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                         {formatNumber(category.available)}/{formatNumber(category.total)} tersedia
                       </span>

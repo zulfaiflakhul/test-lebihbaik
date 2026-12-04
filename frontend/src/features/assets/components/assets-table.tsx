@@ -62,13 +62,14 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Kode" />,
         cell: ({ row }) => <CodeBadge code={row.original.code} />,
-        meta: { className: "w-36" },
+        meta: { className: "w-36", label: "Kode" },
       },
       {
         id: "name",
         accessorKey: "name",
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Nama barang" />,
+        meta: { label: "Nama barang", card: "title" },
         cell: ({ row }) => (
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
@@ -118,11 +119,12 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
         cell: ({ row }) => <AssetStatusBadge status={row.original.status} />,
-        meta: { className: "w-32" },
+        meta: { className: "w-32", label: "Status" },
       },
       {
         id: "active_loan",
         header: "Peminjam saat ini",
+        meta: { card: "full" },
         cell: ({ row }) => {
           const loan = row.original.active_loan;
           if (!loan) return <span className="text-muted-foreground">-</span>;
@@ -157,7 +159,7 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
         cell: ({ row }) => (
           <span className="text-muted-foreground">{formatDate(row.original.created_at)}</span>
         ),
-        meta: { className: "w-36" },
+        meta: { className: "w-36", label: "Ditambahkan" },
       },
       {
         id: "actions",
@@ -187,7 +189,7 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
             ]}
           />
         ),
-        meta: { className: "w-12 text-right" },
+        meta: { className: "w-12 text-right", card: "actions" },
       },
     );
 
@@ -244,6 +246,9 @@ export function AssetsTable({ categoryId }: AssetsTableProps) {
               asset.active_loan?.is_overdue
                 ? "bg-red-500/5 hover:bg-red-500/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-red-500)]"
                 : undefined
+            }
+            cardClassName={(asset) =>
+              asset.active_loan?.is_overdue ? "border-red-500/40 bg-red-500/5" : undefined
             }
             isLoading={isLoading}
             isFetching={isFetching}

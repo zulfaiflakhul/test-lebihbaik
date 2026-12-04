@@ -53,7 +53,7 @@ export function AssetQrCard({ asset }: { asset: Asset }) {
         </div>
         <span className="font-mono text-sm font-semibold tracking-wide">{asset.code}</span>
         <div className="flex w-full items-center gap-1 rounded-lg bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-          <span className="min-w-0 flex-1 truncate" title={url}>
+          <span className="min-w-0 flex-1 break-all" title={url}>
             {url || "-"}
           </span>
           <Button

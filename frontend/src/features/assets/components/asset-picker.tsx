@@ -76,13 +76,13 @@ export function AssetPicker({ id, value, onChange, onBlur, disabled, invalid }: 
         </span>
         {selected ? (
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate font-medium">{selected.name}</span>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-medium break-words">{selected.name}</span>
               <Badge variant="outline" className="shrink-0 font-mono">
                 {selected.code}
               </Badge>
             </div>
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="text-xs break-words text-muted-foreground">
               {[selected.category?.name, selected.location].filter(Boolean).join(" · ") ||
                 "Tanpa kategori & lokasi"}
             </span>
@@ -134,12 +134,12 @@ export function AssetPicker({ id, value, onChange, onBlur, disabled, invalid }: 
         )}
       </div>
 
-      <div className="max-h-72 overflow-y-auto">
+      <div className="max-h-[min(18rem,45dvh)] overflow-y-auto">
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-card">
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-10" />
-              <TableHead className="w-28">Kode</TableHead>
+              <TableHead className="w-24 sm:w-28">Kode</TableHead>
               <TableHead>Nama aset</TableHead>
               <TableHead className="hidden sm:table-cell">Lokasi</TableHead>
             </TableRow>
@@ -226,10 +226,16 @@ export function AssetPicker({ id, value, onChange, onBlur, disabled, invalid }: 
                   <TableCell className="font-mono text-xs">{asset.code}</TableCell>
                   <TableCell className="max-w-0 whitespace-normal">
                     <div className="flex min-w-0 flex-col">
-                      <span className="truncate font-medium">{asset.name}</span>
+                      <span className="font-medium break-words">{asset.name}</span>
                       {asset.category && (
-                        <span className="truncate text-xs text-muted-foreground">
+                        <span className="text-xs break-words text-muted-foreground">
                           {asset.category.name}
+                        </span>
+                      )}
+                      {asset.location && (
+                        <span className="inline-flex items-start gap-1 text-xs break-words text-muted-foreground sm:hidden">
+                          <MapPinIcon className="mt-0.5 size-3 shrink-0" />
+                          {asset.location}
                         </span>
                       )}
                     </div>
@@ -252,7 +258,7 @@ export function AssetPicker({ id, value, onChange, onBlur, disabled, invalid }: 
       </div>
 
       {pagination && pagination.total > 0 && (
-        <div className="flex items-center justify-between gap-2 border-t bg-muted/40 px-3 py-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 border-t bg-muted/40 px-3 py-1.5">
           <span className="text-xs text-muted-foreground">
             {formatNumber(from)}–{formatNumber(to)} dari {formatNumber(pagination.total)} aset
             tersedia

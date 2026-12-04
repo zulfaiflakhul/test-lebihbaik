@@ -56,6 +56,7 @@ export function UsersTable({ divisionId }: UsersTableProps) {
         accessorKey: "name",
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Pengguna" />,
+        meta: { label: "Pengguna", card: "title" },
         cell: ({ row }) => {
           const user = row.original;
           return (
@@ -82,7 +83,7 @@ export function UsersTable({ divisionId }: UsersTableProps) {
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Peran" />,
         cell: ({ row }) => <RoleBadge role={row.original.role} />,
-        meta: { className: "w-36" },
+        meta: { className: "w-36", label: "Peran" },
       },
     ];
 
@@ -116,7 +117,7 @@ export function UsersTable({ divisionId }: UsersTableProps) {
             {formatDateTime(row.original.last_login_at, "Belum pernah")}
           </span>
         ),
-        meta: { className: "w-44" },
+        meta: { className: "w-44", label: "Login terakhir" },
       },
       {
         id: "actions",
@@ -144,7 +145,7 @@ export function UsersTable({ divisionId }: UsersTableProps) {
             />
           );
         },
-        meta: { className: "w-12 text-right" },
+        meta: { className: "w-12 text-right", card: "actions" },
       },
     );
 

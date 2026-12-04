@@ -29,13 +29,13 @@ export function DetailHero({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 rounded-xl bg-card p-5 ring-1 ring-foreground/10 sm:flex-row sm:items-start sm:justify-between",
+        "flex flex-col gap-4 rounded-xl bg-card p-4 sm:p-5 ring-1 ring-foreground/10 sm:flex-row sm:items-start sm:justify-between",
         className,
       )}
     >
-      <div className="flex min-w-0 items-start gap-4">
-        <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-xl ring-1", accent)}>
-          <Icon className="size-7" />
+      <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 sm:size-14", accent)}>
+          <Icon className="size-6 sm:size-7" />
         </span>
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -50,7 +50,9 @@ export function DetailHero({
           )}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">{actions}</div>
+      )}
     </div>
   );
 }

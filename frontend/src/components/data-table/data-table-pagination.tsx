@@ -41,13 +41,13 @@ export function DataTablePagination({
 
   return (
     <div className="flex flex-col-reverse items-center justify-between gap-3 text-sm sm:flex-row">
-      <p className="text-muted-foreground" aria-live="polite">
+      <p className="text-center text-muted-foreground sm:text-left" aria-live="polite">
         {total > 0
           ? `Menampilkan ${formatNumber(from)}–${formatNumber(to)} dari ${formatNumber(total)} data`
           : "Tidak ada data"}
       </p>
 
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:gap-x-6">
         <div className="flex items-center gap-2">
           <span className="hidden text-muted-foreground sm:inline">Baris per halaman</span>
           <Select

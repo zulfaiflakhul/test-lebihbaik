@@ -79,7 +79,7 @@ export function ReturnLoanDialog({ loan, onOpenChange }: ReturnLoanDialogProps) 
             description="Kondisi Rusak mengubah status aset menjadi Rusak."
           >
             {({ field, id }) => (
-              <div id={id} role="radiogroup" className="grid grid-cols-2 gap-2 text-foreground">
+              <div id={id} role="radiogroup" className="grid gap-2 text-foreground min-[28rem]:grid-cols-2">
                 {RETURN_CONDITION_OPTIONS.map((option) => {
                   const active = field.value === option.value;
                   const damaged = option.value === "damaged";
@@ -148,8 +148,8 @@ function LoanSummary({ loan }: { loan: Loan }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate font-medium">{loan.asset?.name ?? "-"}</span>
-          <span className="font-mono text-xs text-muted-foreground">
+          <span className="font-medium break-words">{loan.asset?.name ?? "-"}</span>
+          <span className="font-mono text-xs break-all text-muted-foreground">
             {loan.asset?.code} · {loan.loan_number}
           </span>
         </div>
@@ -186,7 +186,7 @@ function SummaryItem({
   return (
     <div className={cn("flex min-w-0 flex-col", className)}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="truncate font-medium">{children}</dd>
+      <dd className="font-medium break-words">{children}</dd>
     </div>
   );
 }

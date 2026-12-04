@@ -56,7 +56,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
             {row.original.loan_number}
           </Link>
         ),
-        meta: { className: "w-44" },
+        meta: { className: "w-44", label: "No. peminjaman", card: "title" },
       },
     ];
 
@@ -64,6 +64,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
       list.push({
         id: "asset",
         header: "Aset",
+        meta: { card: "full" },
         cell: ({ row }) =>
           row.original.asset ? (
             <div className="flex min-w-0 flex-col">
@@ -90,6 +91,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
         accessorKey: "borrower_name",
         enableSorting: true,
         header: ({ column }) => <DataTableColumnHeader column={column} title="Peminjam" />,
+        meta: { label: "Peminjam", card: "full" },
         cell: ({ row }) => (
           <div className="flex min-w-0 items-center gap-2.5">
             <Avatar className="size-8">
@@ -112,7 +114,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
         cell: ({ row }) => (
           <span className="text-muted-foreground">{formatDate(row.original.loan_date)}</span>
         ),
-        meta: { className: "w-36" },
+        meta: { className: "w-36", label: "Tanggal pinjam" },
       },
       {
         id: "due_date",
@@ -126,7 +128,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
             showOverdueText={false}
           />
         ),
-        meta: { className: "w-36" },
+        meta: { className: "w-36", label: "Jatuh tempo" },
       },
       {
         id: "status",
@@ -151,7 +153,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
             ]}
           />
         ),
-        meta: { className: "w-12 text-right" },
+        meta: { className: "w-12 text-right", card: "actions" },
       },
     );
 
@@ -216,6 +218,7 @@ export function LoansTable({ assetId }: LoansTableProps) {
                 ? "bg-red-500/5 hover:bg-red-500/10 [&>td:first-child]:shadow-[inset_3px_0_0_0_var(--color-red-500)]"
                 : undefined
             }
+            cardClassName={(loan) => (loan.is_overdue ? "border-red-500/40 bg-red-500/5" : undefined)}
             isLoading={isLoading}
             isFetching={isFetching}
             sorting={{ sort: params.sort, direction: params.direction }}

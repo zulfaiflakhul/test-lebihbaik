@@ -26,8 +26,8 @@ function UserIdentity({ name, detail }: { name: string; detail: string }) {
         <AvatarFallback className="rounded-md text-xs">{initials(name)}</AvatarFallback>
       </Avatar>
       <span className="grid flex-1 text-left text-sm leading-tight">
-        <span className="truncate font-medium">{name}</span>
-        <span className="truncate text-xs text-muted-foreground">{detail}</span>
+        <span className="font-medium break-words">{name}</span>
+        <span className="text-xs break-all text-muted-foreground">{detail}</span>
       </span>
     </>
   );
@@ -59,7 +59,7 @@ export function NavUser() {
           <AvatarFallback className="rounded-md text-xs">{initials(user.name)}</AvatarFallback>
         </Avatar>
         <span className="hidden flex-col text-left text-sm leading-tight sm:flex">
-          <span className="max-w-40 truncate font-medium">{user.name}</span>
+          <span className="max-w-48 truncate font-medium">{user.name}</span>
           <span className="text-xs text-muted-foreground">{user.role.label}</span>
         </span>
         <ChevronDownIcon className="size-4 text-muted-foreground" />

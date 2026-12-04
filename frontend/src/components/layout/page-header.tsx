@@ -26,7 +26,9 @@ export function PageHeader({ title, description, icon: Icon, actions, className 
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 max-sm:*:flex-1">{actions}</div>
+      )}
     </div>
   );
 }

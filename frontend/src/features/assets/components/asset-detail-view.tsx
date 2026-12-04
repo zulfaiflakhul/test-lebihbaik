@@ -158,17 +158,19 @@ export function AssetDetailView({ id }: { id: string }) {
         </div>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <Tabs defaultValue="loans" className="lg:col-span-2">
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <Tabs defaultValue="loans" className="xl:col-span-2">
           <TabsList variant="line">
             <TabsTrigger value="loans">
               <HandshakeIcon />
-              Riwayat peminjaman
+              <span className="sm:hidden">Peminjaman</span>
+              <span className="hidden sm:inline">Riwayat peminjaman</span>
             </TabsTrigger>
             {canManageAssets && (
               <TabsTrigger value="audit">
                 <HistoryIcon />
-                Riwayat perubahan
+                <span className="sm:hidden">Perubahan</span>
+                <span className="hidden sm:inline">Riwayat perubahan</span>
               </TabsTrigger>
             )}
           </TabsList>

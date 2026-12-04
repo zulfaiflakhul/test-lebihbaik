@@ -94,7 +94,7 @@ function ActiveLoanList({ search, onPick }: { search: string; onPick: (loan: Loa
   const total = data?.pagination.total ?? loans.length;
 
   return (
-    <div className="-mx-4 flex max-h-[60vh] flex-col gap-2 overflow-y-auto px-4">
+    <div className="-mx-4 flex max-h-[min(60dvh,calc(100dvh-16rem))] flex-col gap-2 overflow-y-auto px-4">
       {loans.map((loan) => (
         <ActiveLoanCard key={loan.id} loan={loan} onPick={onPick} />
       ))}
@@ -113,7 +113,7 @@ function ActiveLoanCard({ loan, onPick }: { loan: Loan; onPick: (loan: Loan) => 
   return (
     <div
       className={cn(
-        "group relative flex shrink-0 items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50",
+        "group relative flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50 sm:flex-nowrap",
         loan.is_overdue && "border-destructive/40 bg-destructive/5 hover:bg-destructive/10",
       )}
     >
@@ -122,14 +122,14 @@ function ActiveLoanCard({ loan, onPick }: { loan: Loan; onPick: (loan: Loan) => 
         aria-label={`Lihat detail ${loan.loan_number}`}
         className="absolute inset-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-medium">{loan.asset?.name ?? "-"}</span>
+      <div className="flex min-w-0 basis-full flex-col gap-1 sm:basis-0 sm:flex-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+          <span className="font-medium break-words">{loan.asset?.name ?? "-"}</span>
           <span className="shrink-0 font-mono text-xs text-muted-foreground">
             {loan.asset?.code}
           </span>
         </div>
-        <span className="truncate text-xs text-muted-foreground">
+        <span className="text-xs break-words text-muted-foreground">
           {loan.borrower_name} · {loan.division.name}
         </span>
         <span
@@ -146,7 +146,7 @@ function ActiveLoanCard({ loan, onPick }: { loan: Loan; onPick: (loan: Loan) => 
         <Undo2Icon data-icon="inline-start" />
         Kembalikan
       </Button>
-      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+      <ChevronRightIcon className="hidden size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
     </div>
   );
 }

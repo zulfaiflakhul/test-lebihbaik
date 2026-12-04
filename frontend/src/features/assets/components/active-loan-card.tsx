@@ -39,7 +39,7 @@ export function ActiveLoanCard({ loan }: { loan: AssetActiveLoan }) {
             <HandshakeIcon className="size-3.5" />
             Sedang dipinjam oleh
           </span>
-          <span className="truncate font-semibold">
+          <span className="font-semibold break-words">
             {loan.borrower_name}
             <span className="font-normal text-muted-foreground"> · {loan.division_name}</span>
           </span>
