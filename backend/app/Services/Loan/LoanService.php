@@ -3,6 +3,7 @@
 namespace App\Services\Loan;
 
 use App\Enums\AssetStatus;
+use App\Enums\AuditEvent;
 use App\Enums\ItemCondition;
 use App\Enums\LoanStatus;
 use App\Models\Loan;
@@ -11,6 +12,7 @@ use App\Repositories\Asset\AssetRepository;
 use App\Repositories\Division\DivisionRepository;
 use App\Repositories\Loan\LoanRepository;
 use App\Repositories\User\UserRepository;
+use App\Services\AuditLog\AuditLogService;
 use App\Support\Exceptions\BusinessException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -27,6 +29,7 @@ class LoanService
         private readonly AssetRepository $assets,
         private readonly DivisionRepository $divisions,
         private readonly UserRepository $users,
+        private readonly AuditLogService $audit,
     ) {}
 
     /**
@@ -91,7 +94,22 @@ class LoanService
                     'handover_condition' => ItemCondition::Good,
                 ]);
 
+                $assetBefore = $asset->getRawOriginal();
                 $this->assets->update($asset, ['status' => AssetStatus::Borrowed]);
+
+                $this->audit->created(
+                    AuditEvent::LoanRecorded,
+                    $loan,
+                    "Aset {$asset->code} dipinjam oleh {$loan->borrower_name} dari divisi {$loan->division_name} ({$loan->loan_number}), jatuh tempo {$data['due_date']}.".($loan->purpose ? " Keperluan: {$loan->purpose}." : ''),
+                    $actor,
+                );
+                $this->audit->updated(
+                    AuditEvent::AssetStatusChanged,
+                    $asset,
+                    $assetBefore,
+                    "Status aset {$asset->code} menjadi Dipinjam: dipinjam oleh {$loan->borrower_name} dari divisi {$loan->division_name} pada peminjaman {$loan->loan_number}.",
+                    $actor,
+                );
 
                 return $loan;
             });
@@ -121,6 +139,8 @@ class LoanService
             }
 
             $condition = ItemCondition::from($data['return_condition']);
+            $loanBefore = $locked->getRawOriginal();
+            $assetBefore = $asset->getRawOriginal();
 
             $this->loans->update($locked, [
                 'status' => LoanStatus::Returned,
@@ -133,6 +153,23 @@ class LoanService
             $this->assets->update($asset, [
                 'status' => $condition === ItemCondition::Damaged ? AssetStatus::Damaged : AssetStatus::Available,
             ]);
+
+            $this->audit->updated(
+                AuditEvent::LoanReturned,
+                $locked,
+                $loanBefore,
+                "Aset {$asset->code} dikembalikan oleh {$locked->borrower_name} dalam kondisi {$condition->label()} ({$locked->loan_number})."
+                    .($locked->return_notes ? " Catatan: {$locked->return_notes}." : ''),
+                $actor,
+            );
+            $this->audit->updated(
+                AuditEvent::AssetStatusChanged,
+                $asset,
+                $assetBefore,
+                "Status aset {$asset->code} menjadi {$asset->status->label()} karena pengembalian {$locked->loan_number} oleh {$locked->borrower_name}."
+                    .($condition === ItemCondition::Damaged && $locked->return_notes ? " Kerusakan: {$locked->return_notes}." : ''),
+                $actor,
+            );
 
             return $locked;
         });

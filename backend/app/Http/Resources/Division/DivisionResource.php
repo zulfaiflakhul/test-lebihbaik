@@ -21,6 +21,7 @@ class DivisionResource extends JsonResource
             'code' => $this->code,
             'name' => $this->name,
             'users_count' => $this->whenCounted('users'),
+            'active_loans_count' => $this->whenCounted('active_loans'),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

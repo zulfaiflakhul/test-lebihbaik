@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Category;
 
+use App\Enums\AssetStatus;
 use App\Models\Category;
 use App\Support\LikePattern;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,7 +21,7 @@ class CategoryRepository
         $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
 
         return Category::query()
-            ->withCount('assets')
+            ->withCount($this->assetCounts())
             ->when($filters['search'] ?? null, function (Builder $query, string $search) {
                 $pattern = LikePattern::contains($search);
 
@@ -68,6 +69,17 @@ class CategoryRepository
 
     public function loadAssetsCount(Category $category): Category
     {
-        return $category->loadCount('assets');
+        return $category->loadCount($this->assetCounts());
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private function assetCounts(): array
+    {
+        return [
+            'assets',
+            'assets as available_assets_count' => fn (Builder $query) => $query->where('status', AssetStatus::Available),
+        ];
     }
 }

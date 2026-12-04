@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Asset;
 
 use App\Enums\AssetStatus;
+use App\Rules\BorrowedStatusFromLoanOnly;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -33,7 +34,10 @@ class UpdateAssetRequest extends FormRequest
             ],
             'name' => ['sometimes', 'required', 'string', 'max:150'],
             'category_id' => ['sometimes', 'required', 'uuid', Rule::exists('categories', 'id')],
-            'status' => ['sometimes', 'required', Rule::enum(AssetStatus::class)],
+            'status' => [
+                'sometimes', 'required', Rule::enum(AssetStatus::class),
+                new BorrowedStatusFromLoanOnly($this->route('asset')?->status),
+            ],
             'location' => ['sometimes', 'nullable', 'string', 'max:150'],
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
         ];

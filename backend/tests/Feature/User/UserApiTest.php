@@ -177,7 +177,7 @@ class UserApiTest extends TestCase
     {
         $this->createUser(UserRole::Employee, ['name' => 'Budi']);
         $this->createUser(UserRole::Employee, ['name' => 'Citra']);
-        $this->actingAsRole(UserRole::Admin);
+        $this->actingAs($this->createUser(UserRole::Admin, ['name' => 'Zainal']), 'web');
 
         $this->getJson('/api/users?per_page=2')
             ->assertOk()

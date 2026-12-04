@@ -3,15 +3,20 @@
 namespace App\Services\Asset;
 
 use App\Enums\AssetStatus;
+use App\Enums\AuditEvent;
 use App\Models\Asset;
 use App\Repositories\Asset\AssetRepository;
+use App\Services\AuditLog\AuditLogService;
 use App\Support\Exceptions\BusinessException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class AssetService
 {
-    public function __construct(private readonly AssetRepository $assets) {}
+    public function __construct(
+        private readonly AssetRepository $assets,
+        private readonly AuditLogService $audit,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters
@@ -34,7 +39,13 @@ class AssetService
         $data += ['status' => AssetStatus::Available->value];
         $data['created_by'] = $creatorId;
 
-        return $this->assets->loadRelations($this->assets->create($data));
+        return DB::transaction(function () use ($data) {
+            $asset = $this->assets->create($data);
+
+            $this->audit->created(AuditEvent::AssetCreated, $asset, "Aset {$asset->code} ({$asset->name}) ditambahkan.");
+
+            return $this->assets->loadRelations($asset);
+        });
     }
 
     /**
@@ -51,7 +62,24 @@ class AssetService
                 throw new BusinessException('Status aset tidak dapat diubah karena aset sedang dalam proses peminjaman.', 409);
             }
 
-            return $this->assets->loadRelations($this->assets->update($locked, $data));
+            $before = $locked->getRawOriginal();
+            $asset = $this->assets->update($locked, $data);
+
+            $this->audit->updated(
+                $statusChanged ? AuditEvent::AssetStatusChanged : AuditEvent::AssetUpdated,
+                $asset,
+                $before,
+                $statusChanged
+                    ? sprintf(
+                        'Status aset %s diubah dari %s menjadi %s.',
+                        $asset->code,
+                        AssetStatus::from($before['status'])->label(),
+                        $asset->status->label(),
+                    )
+                    : "Aset {$asset->code} diperbarui.",
+            );
+
+            return $this->assets->loadRelations($asset);
         });
     }
 
@@ -65,6 +93,8 @@ class AssetService
             }
 
             $this->assets->delete($locked);
+
+            $this->audit->deleted(AuditEvent::AssetDeleted, $locked, "Aset {$locked->code} ({$locked->name}) dihapus.");
         });
     }
 }

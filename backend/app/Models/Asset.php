@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AssetStatus;
+use App\Enums\ItemCondition;
 use App\Enums\LoanStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -43,6 +44,13 @@ class Asset extends Model
     public function activeLoan(): HasOne
     {
         return $this->hasOne(Loan::class)->whereIn('status', LoanStatus::activeValues());
+    }
+
+    public function latestDamageLoan(): HasOne
+    {
+        return $this->hasOne(Loan::class)
+            ->where('return_condition', ItemCondition::Damaged->value)
+            ->orderByDesc('returned_at');
     }
 
     public function auditLogs(): MorphMany

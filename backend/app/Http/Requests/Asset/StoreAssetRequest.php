@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Asset;
 
 use App\Enums\AssetStatus;
+use App\Rules\BorrowedStatusFromLoanOnly;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ class StoreAssetRequest extends FormRequest
             'code' => ['required', 'string', 'max:50', 'regex:/^[A-Z0-9_\/-]+$/', Rule::unique('assets', 'code')],
             'name' => ['required', 'string', 'max:150'],
             'category_id' => ['required', 'uuid', Rule::exists('categories', 'id')],
-            'status' => ['nullable', Rule::enum(AssetStatus::class)],
+            'status' => ['nullable', Rule::enum(AssetStatus::class), new BorrowedStatusFromLoanOnly],
             'location' => ['nullable', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];

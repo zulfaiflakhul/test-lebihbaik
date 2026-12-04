@@ -17,6 +17,11 @@ class AssetPolicy
         return true;
     }
 
+    public function viewHistory(User $user, Asset $asset): bool
+    {
+        return $user->canManageAssets();
+    }
+
     public function create(User $user): bool
     {
         return $user->canManageAssets();

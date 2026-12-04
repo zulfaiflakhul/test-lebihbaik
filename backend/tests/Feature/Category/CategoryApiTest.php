@@ -152,4 +152,26 @@ class CategoryApiTest extends TestCase
         $this->deleteJson("/api/categories/{$category->id}")->assertStatus(409);
         $this->assertDatabaseHas('categories', ['id' => $category->id]);
     }
+
+    public function test_kategori_memuat_jumlah_aset_total_dan_tersedia(): void
+    {
+        $admin = $this->actingAsRole(UserRole::Admin);
+        $category = Category::create(['code' => 'LPT', 'name' => 'Laptop']);
+
+        foreach (['available', 'available', 'borrowed', 'damaged'] as $index => $status) {
+            Asset::create([
+                'code' => "LPT-{$index}", 'name' => 'Laptop', 'category_id' => $category->id,
+                'status' => $status, 'created_by' => $admin->id,
+            ]);
+        }
+
+        $this->getJson('/api/categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.assets_count', 4)
+            ->assertJsonPath('data.0.available_assets_count', 2);
+
+        $this->getJson("/api/categories/{$category->id}")
+            ->assertJsonPath('data.assets_count', 4)
+            ->assertJsonPath('data.available_assets_count', 2);
+    }
 }

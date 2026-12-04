@@ -22,6 +22,12 @@ trait CreatesUsers
         return User::factory()->create(['role' => $role] + $attributes);
     }
 
+    protected function switchUser(User $user): void
+    {
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($user, 'web');
+    }
+
     protected function actingAsRole(UserRole $role): User
     {
         $user = $this->createUser($role);

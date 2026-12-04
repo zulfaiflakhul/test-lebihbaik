@@ -277,6 +277,24 @@ class AssetApiTest extends TestCase
         $this->getJson('/api/assets/bukan-uuid')->assertNotFound();
     }
 
+    public function test_daftar_dan_detail_aset_memuat_peminjaman_aktif(): void
+    {
+        $admin = $this->createUser(UserRole::Admin);
+        $borrowed = $this->asset($admin, ['code' => 'A1', 'status' => AssetStatus::Borrowed]);
+        $free = $this->asset($admin, ['code' => 'A2']);
+        $loan = $this->activeLoan($borrowed, $this->createUser(UserRole::Employee));
+        $this->actingAsRole(UserRole::Employee);
+
+        $items = collect($this->getJson('/api/assets')->assertOk()->json('data'))->keyBy('code');
+
+        $this->assertSame($loan->id, $items['A1']['active_loan']['id']);
+        $this->assertSame('2026-12-05', $items['A1']['active_loan']['due_date']);
+        $this->assertNull($items['A2']['active_loan']);
+
+        $this->getJson("/api/assets/{$borrowed->id}")->assertJsonPath('data.active_loan.loan_number', $loan->loan_number);
+        $this->getJson("/api/assets/{$free->id}")->assertJsonPath('data.active_loan', null);
+    }
+
     public function test_manajer_aset_dapat_memperbarui_detail_dan_status(): void
     {
         $manager = $this->actingAsRole(UserRole::AssetManager);
@@ -296,6 +314,32 @@ class AssetApiTest extends TestCase
             ->assertJsonPath('data.location', null);
 
         $this->assertSame(AssetStatus::Damaged, $asset->fresh()->status);
+    }
+
+    public function test_status_dipinjam_tidak_dapat_diatur_manual_saat_tambah_aset(): void
+    {
+        $this->actingAsRole(UserRole::AssetManager);
+
+        $this->postJson('/api/assets', $this->payload(['status' => 'borrowed']))
+            ->assertStatus(422)
+            ->assertJsonPath('errors.status.0', 'Status Dipinjam hanya dapat diatur melalui pencatatan peminjaman.');
+
+        $this->assertDatabaseMissing('assets', ['code' => 'LPT-001']);
+    }
+
+    public function test_status_dipinjam_tidak_dapat_diatur_manual_saat_ubah_aset(): void
+    {
+        $manager = $this->actingAsRole(UserRole::AssetManager);
+
+        foreach (['available', 'damaged'] as $status) {
+            $asset = $this->asset($manager, ['status' => $status]);
+
+            $this->patchJson("/api/assets/{$asset->id}", ['status' => 'borrowed'])
+                ->assertStatus(422)
+                ->assertJsonPath('errors.status.0', 'Status Dipinjam hanya dapat diatur melalui pencatatan peminjaman.');
+
+            $this->assertSame(AssetStatus::from($status), $asset->fresh()->status);
+        }
     }
 
     public function test_update_aset_menolak_data_tidak_valid(): void

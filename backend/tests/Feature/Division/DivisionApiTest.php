@@ -291,4 +291,23 @@ class DivisionApiTest extends TestCase
 
         $this->getJson('/api/divisions/01a237b5-141e-7093-aa35-6aa2d2bc7bb1/users')->assertNotFound();
     }
+
+    public function test_divisi_memuat_jumlah_peminjaman_aktif(): void
+    {
+        $admin = $this->actingAsRole(UserRole::Admin);
+        $division = $this->createDivision('OPS', 'Operasional');
+        $category = Category::create(['code' => 'LPT', 'name' => 'Laptop']);
+
+        foreach (['borrowed' => 'A1', 'returned' => 'A2'] as $status => $code) {
+            $asset = Asset::create(['code' => $code, 'name' => 'Laptop', 'category_id' => $category->id, 'created_by' => $admin->id]);
+            Loan::create([
+                'loan_number' => "LN-{$code}", 'asset_id' => $asset->id, 'borrower_name' => 'Budi',
+                'division_id' => $division->id, 'division_name' => $division->name, 'requested_by' => $admin->id,
+                'loan_date' => '2026-12-01', 'due_date' => '2026-12-05', 'status' => $status,
+            ]);
+        }
+
+        $this->getJson("/api/divisions/{$division->id}")->assertJsonPath('data.active_loans_count', 1);
+        $this->getJson('/api/divisions?search=operasional')->assertJsonPath('data.0.active_loans_count', 1);
+    }
 }

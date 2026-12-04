@@ -20,7 +20,7 @@ class AssetRepository
         $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
         return Asset::query()
-            ->with('category')
+            ->with(['category', 'activeLoan'])
             ->when($filters['search'] ?? null, function (Builder $query, string $search) {
                 $pattern = LikePattern::contains($search);
 
@@ -75,6 +75,6 @@ class AssetRepository
 
     public function loadRelations(Asset $asset): Asset
     {
-        return $asset->load(['category', 'creator']);
+        return $asset->load(['category', 'creator', 'activeLoan', 'latestDamageLoan']);
     }
 }

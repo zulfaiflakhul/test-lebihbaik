@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Division;
 
+use App\Enums\LoanStatus;
 use App\Models\Division;
 use App\Models\Loan;
 use App\Support\LikePattern;
@@ -21,7 +22,7 @@ class DivisionRepository
         $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
 
         return Division::query()
-            ->withCount('users')
+            ->withCount($this->memberCounts())
             ->when($filters['search'] ?? null, function (Builder $query, string $search) {
                 $pattern = LikePattern::contains($search);
 
@@ -79,6 +80,17 @@ class DivisionRepository
 
     public function loadUsersCount(Division $division): Division
     {
-        return $division->loadCount('users');
+        return $division->loadCount($this->memberCounts());
+    }
+
+    /**
+     * @return array<int|string, mixed>
+     */
+    private function memberCounts(): array
+    {
+        return [
+            'users',
+            'loans as active_loans_count' => fn (Builder $query) => $query->whereIn('status', LoanStatus::activeValues()),
+        ];
     }
 }

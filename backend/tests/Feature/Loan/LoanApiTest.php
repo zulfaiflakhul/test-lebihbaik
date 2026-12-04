@@ -9,7 +9,6 @@ use App\Models\Asset;
 use App\Models\Category;
 use App\Models\Division;
 use App\Models\Loan;
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,12 +55,6 @@ class LoanApiTest extends TestCase
             'due_date' => '2026-12-10',
             'purpose' => 'Presentasi klien',
         ], $overrides);
-    }
-
-    private function switchUser(User $user): void
-    {
-        $this->app['auth']->forgetGuards();
-        $this->actingAs($user, 'web');
     }
 
     private function recordLoan(Asset $asset, array $overrides = []): Loan

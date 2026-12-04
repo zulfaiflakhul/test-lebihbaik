@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Asset\AssetController;
+use App\Http\Controllers\AuditLog\AssetAuditLogController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Category\CategoryController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Division\DivisionController;
 use App\Http\Controllers\Division\DivisionUserController;
 use App\Http\Controllers\Loan\BorrowerController;
@@ -22,6 +24,8 @@ Route::prefix('auth')->name('auth.')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
     Route::apiResource('divisions', DivisionController::class);
     Route::get('divisions/{division}/users', [DivisionUserController::class, 'index'])
         ->name('divisions.users.index');
@@ -29,6 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('users', UserController::class);
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('assets', AssetController::class);
+    Route::get('assets/{asset}/audit-logs', [AssetAuditLogController::class, 'index'])->name('assets.audit-logs.index');
 
     Route::get('borrowers', [BorrowerController::class, 'index'])->name('borrowers.index');
     Route::apiResource('loans', LoanController::class)->only(['index', 'store', 'show']);
