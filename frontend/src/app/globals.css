@@ -131,3 +131,35 @@
     @apply font-sans;
   }
 }
+.print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body > *:not(.print-area) {
+    display: none !important;
+  }
+
+  .print-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-area .asset-label {
+    break-inside: avoid;
+  }
+}

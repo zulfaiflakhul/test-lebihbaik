@@ -39,6 +39,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { useAsset } from "../hooks";
 import { ActiveLoanCard } from "./active-loan-card";
 import { AssetFormDialog } from "./asset-form-dialog";
+import { AssetQrCard } from "./asset-qr-card";
 import { AssetStatusBadge } from "./asset-status-badge";
 import { DeleteAssetDialog } from "./delete-asset-dialog";
 
@@ -200,6 +201,8 @@ export function AssetDetailView({ id }: { id: string }) {
         </Tabs>
 
         <div className="flex flex-col gap-4">
+          <AssetQrCard asset={asset} />
+
           <Card>
             <CardHeader>
               <CardTitle>Informasi aset</CardTitle>
