@@ -49,6 +49,8 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ARG API_INTERNAL_URL=http://nginx/api
+ENV API_INTERNAL_URL=${API_INTERNAL_URL}
 COPY --from=frontend-deps /app/node_modules ./node_modules
 COPY frontend/ ./
 RUN npm run build

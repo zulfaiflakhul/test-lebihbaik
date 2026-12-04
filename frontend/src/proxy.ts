@@ -39,6 +39,6 @@ function redirectTo(request: NextRequest, path: string) {
 export const config = {
   matcher: [
     // Semua halaman kecuali aset statis, file Next.js internal, dan file publik.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    "/((?!api/|sanctum/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

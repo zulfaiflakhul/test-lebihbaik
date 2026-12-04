@@ -89,6 +89,12 @@ cd backend && php artisan test
    - `RUN_MIGRATIONS=true`
    - `APP_URL`, `FRONTEND_URL`, `SANCTUM_STATEFUL_DOMAINS`, dan `NEXT_PUBLIC_API_URL` sesuai domain yang dipakai
 
+   Kalau belum punya `APP_KEY`, buat lewat Docker lalu salin hasilnya ke `.env`:
+
+   ```bash
+   docker compose run --rm --no-deps --entrypoint php backend artisan key:generate --show
+   ```
+
 2. Build dan jalankan:
 
    ```bash
@@ -105,7 +111,7 @@ Secara default frontend berjalan di port `3000` dan API (Nginx) di port `8080`. 
 
 ### Contoh: demo-asset.kayzu.my.id
 
-Versi live di-deploy di **https://demo-asset.kayzu.my.id** dengan reverse proxy: `/` diteruskan ke frontend (port `3000`), sedangkan `/api` diteruskan ke Nginx backend (port `8080`). Nilai `.env` yang disesuaikan:
+Versi live di-deploy di **https://demo-asset.kayzu.my.id**. Domain cukup diarahkan ke frontend (port `3000`), karena frontend meneruskan `/api` dan `/sanctum` ke backend di jaringan Docker. Nilai `.env` yang disesuaikan:
 
 ```env
 APP_ENV=production
